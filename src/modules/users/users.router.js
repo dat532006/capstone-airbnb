@@ -2,6 +2,7 @@ import { Router } from "express";
 import { isAdmin } from "../../common/permissions.js";
 import { idSchema, searchPageSchema } from "../../common/validators.js";
 import { requireAdmin, requireAuth } from "../../middlewares/require-auth.js";
+import { uploadImage } from "../../middlewares/upload-image.js";
 import { validate } from "../../middlewares/validate.js";
 import * as usersController from "./users.controller.js";
 import {
@@ -24,6 +25,7 @@ usersRouter.use(requireAuth);
 
 usersRouter.get("/", requireAdmin, usersController.list);
 usersRouter.post("/", requireAdmin, validate({ body: createUserSchema }), usersController.create);
+usersRouter.post("/upload-avatar", uploadImage, usersController.uploadAvatar);
 usersRouter.delete("/", requireAdmin, validate({ query: idSchema }), usersController.remove);
 // Phải đứng trước /:id.
 usersRouter.get(

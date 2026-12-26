@@ -7,3 +7,6 @@ export class AppError extends Error {
     this.errors = errors;
   }
 }
+
+export const invalidField = (field, message) =>
+  new AppError(400, "Dữ liệu không hợp lệ", [{ field, message }]);

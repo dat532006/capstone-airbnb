@@ -36,3 +36,8 @@ export const remove = async (req, res) => {
   await usersService.deleteUser(res.locals.user, id);
   sendSuccess(res, 200, "Xoá người dùng thành công", { id });
 };
+
+export const uploadAvatar = async (req, res) => {
+  const user = await usersService.updateAvatar(res.locals.user, res.locals.image);
+  sendSuccess(res, 200, "Cập nhật avatar thành công", user);
+};
