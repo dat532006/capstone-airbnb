@@ -1,0 +1,2869 @@
+{
+  "info": {
+    "name": "Capstone Airbnb",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Cần có dữ liệu mẫu (npm run db:seed). Điền adminEmail và adminPassword giống file .env, rồi chạy cả collection từ trên xuống. Token được tự lưu sau khi đăng nhập."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.com",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string",
+      "description": "Giống ADMIN_PASSWORD trong .env. Không lưu lại khi chia sẻ collection."
+    },
+    {
+      "key": "password",
+      "value": "MatKhauMau123",
+      "type": "string",
+      "description": "Mật khẩu của người dùng mẫu"
+    },
+    {
+      "key": "guestEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tempEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ngayDen",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ngayDi",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "guestToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hostToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reviewerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "guestId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tempUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "locationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "roomId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bookingId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reviewRoomId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "commentId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Đăng ký và đăng nhập",
+      "item": [
+        {
+          "name": "A1 - Đăng ký",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Mỗi lần chạy dùng email và ngày mới, để chạy lại được nhiều lần.",
+                  "const suffix = `${Date.now()}${Math.floor(Math.random() * 1000)}`;",
+                  "pm.collectionVariables.set(\"guestEmail\", `khach${suffix}@example.com`);",
+                  "pm.collectionVariables.set(\"tempEmail\", `tam${suffix}@example.com`);",
+                  "const dayText = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set(\"ngayDen\", dayText(30));",
+                  "pm.collectionVariables.set(\"ngayDi\", dayText(33));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 201\", () => pm.response.to.have.status(201));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(201);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Không trả mật khẩu\", () => {",
+                  "  pm.expect(content).to.not.have.property(\"password\");",
+                  "});",
+                  "pm.test(\"Luôn là USER\", () => {",
+                  "  pm.expect(content.role).to.eql(\"USER\");",
+                  "});",
+                  "pm.collectionVariables.set(\"guestId\", content.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Khách Thử\",\n  \"phone\": \"0901234567\",\n  \"birthday\": \"2000-05-20\",\n  \"gender\": true,\n  \"email\": \"{{guestEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signup"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A1 - Trùng email trả 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 409\", () => pm.response.to.have.status(409));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(409);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "  pm.expect(content).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Khách Thử\",\n  \"phone\": \"0901234567\",\n  \"birthday\": \"2000-05-20\",\n  \"gender\": true,\n  \"email\": \"{{guestEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signup"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A2 - Đăng nhập khách",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có token\", () => {",
+                  "  pm.expect(content.token).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"guestToken\", content.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{guestEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A2 - Đăng nhập chủ phòng (dữ liệu mẫu)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có token\", () => {",
+                  "  pm.expect(content.token).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"hostToken\", content.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"an@example.com\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A2 - Đăng nhập người đã ở (dữ liệu mẫu)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có token\", () => {",
+                  "  pm.expect(content.token).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"reviewerToken\", content.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"chi@example.com\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A2 - Đăng nhập admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có token\", () => {",
+                  "  pm.expect(content.token).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"adminToken\", content.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A2 - Sai mật khẩu trả 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 401\", () => pm.response.to.have.status(401));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(401);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "  pm.expect(content).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{guestEmail}}\",\n  \"password\": \"sai-mat-khau\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signin"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Người dùng",
+      "item": [
+        {
+          "name": "U1 - Danh sách",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có dữ liệu vừa tạo\", () => {",
+                  "  pm.expect(content.map(({ id }) => id)).to.include(Number(pm.collectionVariables.get(\"guestId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "U1 - Không phải admin trả 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 403\", () => pm.response.to.have.status(403));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(403);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "  pm.expect(content).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "U1 - Thiếu token trả 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 401\", () => pm.response.to.have.status(401));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(401);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "  pm.expect(content).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "U2 - Tạo người dùng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 201\", () => pm.response.to.have.status(201));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(201);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Không trả mật khẩu\", () => {",
+                  "  pm.expect(content).to.not.have.property(\"password\");",
+                  "});",
+                  "pm.collectionVariables.set(\"tempUserId\", content.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Người Dùng Tạm\",\n  \"phone\": \"0901234567\",\n  \"birthday\": \"2000-05-20\",\n  \"gender\": true,\n  \"email\": \"{{tempEmail}}\",\n  \"password\": \"{{password}}\",\n  \"role\": \"USER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "U4 - Tìm có phân trang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Đúng dạng phân trang\", () => {",
+                  "  pm.expect(content).to.have.all.keys(\"pageIndex\", \"pageSize\", \"totalRow\", \"data\");",
+                  "  pm.expect(content.data.length).to.be.at.most(content.pageSize);",
+                  "});",
+                  "pm.test(\"Tìm đúng một người\", () => {",
+                  "  pm.expect(content.totalRow).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/phan-trang-tim-kiem?pageIndex=1&pageSize=5&keyword={{tempEmail}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "phan-trang-tim-kiem"
+              ],
+              "query": [
+                {
+                  "key": "pageIndex",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                },
+                {
+                  "key": "keyword",
+                  "value": "{{tempEmail}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "U5 - Xem hồ sơ của mình",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Không trả mật khẩu\", () => {",
+                  "  pm.expect(content).to.not.have.property(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{guestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{guestId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "U5 - Xem hồ sơ người khác trả 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 403\", () => pm.response.to.have.status(403));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(403);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "  pm.expect(content).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{tempUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{tempUserId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "U6 - Sửa hồ sơ của mình",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Đổi được tên\", () => {",
+                  "  pm.expect(content.name).to.eql(\"Khách Đã Đổi Tên\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Khách Đã Đổi Tên\",\n  \"phone\": \"0901234567\",\n  \"birthday\": \"2000-05-20\",\n  \"gender\": true,\n  \"email\": \"{{guestEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{guestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{guestId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "U7 - Tìm theo tên, không cần dấu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có dữ liệu vừa tạo\", () => {",
+                  "  pm.expect(content.map(({ id }) => id)).to.include(Number(pm.collectionVariables.get(\"tempUserId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/search/nguoi dung tam",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "search",
+                "nguoi dung tam"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "U8 - Đổi avatar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có đường dẫn ảnh\", () => {",
+                  "  pm.expect(content.avatar).to.match(/^(https:|\\/images\\/)/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "formFile",
+                  "type": "file",
+                  "src": "sample-image.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/upload-avatar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "upload-avatar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "U3 - Xoá người dùng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Trả id đã xoá\", () => {",
+                  "  pm.expect(content.id).to.eql(Number(pm.collectionVariables.get(\"tempUserId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users?id={{tempUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{tempUserId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Vị trí",
+      "item": [
+        {
+          "name": "V2 - Tạo vị trí",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 201\", () => pm.response.to.have.status(201));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(201);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.collectionVariables.set(\"locationId\", content.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenViTri\": \"Bến Ninh Kiều\",\n  \"tinhThanh\": \"Cần Thơ\",\n  \"quocGia\": \"Việt Nam\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/vi-tri",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vi-tri"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "V2 - Không phải admin trả 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 403\", () => pm.response.to.have.status(403));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(403);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "  pm.expect(content).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenViTri\": \"Bến Ninh Kiều\",\n  \"tinhThanh\": \"Cần Thơ\",\n  \"quocGia\": \"Việt Nam\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/vi-tri",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vi-tri"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "V1 - Danh sách",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có dữ liệu vừa tạo\", () => {",
+                  "  pm.expect(content.map(({ id }) => id)).to.include(Number(pm.collectionVariables.get(\"locationId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vi-tri",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vi-tri"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "V3 - Tìm có phân trang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Đúng dạng phân trang\", () => {",
+                  "  pm.expect(content).to.have.all.keys(\"pageIndex\", \"pageSize\", \"totalRow\", \"data\");",
+                  "  pm.expect(content.data.length).to.be.at.most(content.pageSize);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vi-tri/phan-trang-tim-kiem?pageIndex=1&pageSize=5&keyword=ninh kieu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vi-tri",
+                "phan-trang-tim-kiem"
+              ],
+              "query": [
+                {
+                  "key": "pageIndex",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                },
+                {
+                  "key": "keyword",
+                  "value": "ninh kieu"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "V4 - Xem vị trí",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vi-tri/{{locationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vi-tri",
+                "{{locationId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "V5 - Sửa vị trí",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Đổi được tên\", () => {",
+                  "  pm.expect(content.tenViTri).to.eql(\"Chợ nổi Cái Răng\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenViTri\": \"Chợ nổi Cái Răng\",\n  \"tinhThanh\": \"Cần Thơ\",\n  \"quocGia\": \"Việt Nam\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/vi-tri/{{locationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vi-tri",
+                "{{locationId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "V7 - Đổi ảnh vị trí",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có đường dẫn ảnh\", () => {",
+                  "  pm.expect(content.hinhAnh).to.match(/^(https:|\\/images\\/)/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "formFile",
+                  "type": "file",
+                  "src": "sample-image.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/vi-tri/upload-hinh-vitri?maViTri={{locationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vi-tri",
+                "upload-hinh-vitri"
+              ],
+              "query": [
+                {
+                  "key": "maViTri",
+                  "value": "{{locationId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Phòng thuê",
+      "item": [
+        {
+          "name": "P2 - Đăng phòng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 201\", () => pm.response.to.have.status(201));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(201);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Kèm vị trí và chủ phòng\", () => {",
+                  "  pm.expect(content.viTri.id).to.eql(Number(pm.collectionVariables.get(\"locationId\")));",
+                  "  pm.expect(content.nguoiTao).to.not.have.property(\"email\");",
+                  "});",
+                  "pm.collectionVariables.set(\"roomId\", content.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{hostToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenPhong\": \"Phòng Postman\",\n  \"khach\": 2,\n  \"phongNgu\": 1,\n  \"giuong\": 1,\n  \"phongTam\": 1,\n  \"moTa\": \"Phòng tạo để thử API\",\n  \"giaTien\": 500000,\n  \"wifi\": true,\n  \"dieuHoa\": true,\n  \"maViTri\": {{locationId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P2 - Thiếu dữ liệu trả 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 400\", () => pm.response.to.have.status(400));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(400);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "  pm.expect(content).to.eql(null);",
+                  "});",
+                  "pm.test(\"Ghi rõ trường sai\", () => {",
+                  "  pm.expect(pm.response.json().errors.map(({ field }) => field)).to.include(\"tenPhong\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{hostToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenPhong\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P1 - Danh sách",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có dữ liệu vừa tạo\", () => {",
+                  "  pm.expect(content.map(({ id }) => id)).to.include(Number(pm.collectionVariables.get(\"roomId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P3 - Theo vị trí",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có dữ liệu vừa tạo\", () => {",
+                  "  pm.expect(content.map(({ id }) => id)).to.include(Number(pm.collectionVariables.get(\"roomId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue/lay-phong-theo-vi-tri?maViTri={{locationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue",
+                "lay-phong-theo-vi-tri"
+              ],
+              "query": [
+                {
+                  "key": "maViTri",
+                  "value": "{{locationId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P4 - Tìm có phân trang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Đúng dạng phân trang\", () => {",
+                  "  pm.expect(content).to.have.all.keys(\"pageIndex\", \"pageSize\", \"totalRow\", \"data\");",
+                  "  pm.expect(content.data.length).to.be.at.most(content.pageSize);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue/phan-trang-tim-kiem?pageIndex=1&pageSize=5&keyword=postman",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue",
+                "phan-trang-tim-kiem"
+              ],
+              "query": [
+                {
+                  "key": "pageIndex",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                },
+                {
+                  "key": "keyword",
+                  "value": "postman"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P5 - Xem phòng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue",
+                "{{roomId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P6 - Sửa phòng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Đổi được giá\", () => {",
+                  "  pm.expect(content.giaTien).to.eql(600000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{hostToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenPhong\": \"Phòng Postman\",\n  \"khach\": 2,\n  \"phongNgu\": 1,\n  \"giuong\": 1,\n  \"phongTam\": 1,\n  \"moTa\": \"Phòng tạo để thử API\",\n  \"giaTien\": 600000,\n  \"wifi\": true,\n  \"dieuHoa\": true,\n  \"maViTri\": {{locationId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue",
+                "{{roomId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P6 - Không phải chủ phòng trả 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 403\", () => pm.response.to.have.status(403));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(403);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "  pm.expect(content).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenPhong\": \"Phòng Postman\",\n  \"khach\": 2,\n  \"phongNgu\": 1,\n  \"giuong\": 1,\n  \"phongTam\": 1,\n  \"moTa\": \"Phòng tạo để thử API\",\n  \"giaTien\": 500000,\n  \"wifi\": true,\n  \"dieuHoa\": true,\n  \"maViTri\": {{locationId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue",
+                "{{roomId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P8 - Đổi ảnh phòng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có đường dẫn ảnh\", () => {",
+                  "  pm.expect(content.hinhAnh).to.match(/^(https:|\\/images\\/)/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{hostToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "formFile",
+                  "type": "file",
+                  "src": "sample-image.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue/upload-hinh-phong?maPhong={{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue",
+                "upload-hinh-phong"
+              ],
+              "query": [
+                {
+                  "key": "maPhong",
+                  "value": "{{roomId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Đặt phòng",
+      "item": [
+        {
+          "name": "E1 - Tìm phòng trống",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Đúng dạng phân trang\", () => {",
+                  "  pm.expect(content).to.have.all.keys(\"pageIndex\", \"pageSize\", \"totalRow\", \"data\");",
+                  "  pm.expect(content.data.length).to.be.at.most(content.pageSize);",
+                  "});",
+                  "pm.test(\"Có phòng vừa đăng\", () => {",
+                  "  pm.expect(content.data.map(({ id }) => id)).to.include(Number(pm.collectionVariables.get(\"roomId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue/tim-phong-trong?ngayDen={{ngayDen}}&ngayDi={{ngayDi}}&maViTri={{locationId}}&soLuongKhach=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue",
+                "tim-phong-trong"
+              ],
+              "query": [
+                {
+                  "key": "ngayDen",
+                  "value": "{{ngayDen}}"
+                },
+                {
+                  "key": "ngayDi",
+                  "value": "{{ngayDi}}"
+                },
+                {
+                  "key": "maViTri",
+                  "value": "{{locationId}}"
+                },
+                {
+                  "key": "soLuongKhach",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B2 - Đặt phòng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 201\", () => pm.response.to.have.status(201));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(201);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Giữ giá lúc đặt\", () => {",
+                  "  pm.expect(content.giaTien).to.eql(600000);",
+                  "});",
+                  "pm.collectionVariables.set(\"bookingId\", content.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maPhong\": {{roomId}},\n  \"ngayDen\": \"{{ngayDen}}\",\n  \"ngayDi\": \"{{ngayDi}}\",\n  \"soLuongKhach\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/dat-phong",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dat-phong"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B2 - Trùng lịch trả 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 409\", () => pm.response.to.have.status(409));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(409);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "  pm.expect(content).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{reviewerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maPhong\": {{roomId}},\n  \"ngayDen\": \"{{ngayDen}}\",\n  \"ngayDi\": \"{{ngayDi}}\",\n  \"soLuongKhach\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/dat-phong",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dat-phong"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E1 - Phòng đã đặt không còn trống",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Không còn phòng\", () => {",
+                  "  pm.expect(content.totalRow).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue/tim-phong-trong?ngayDen={{ngayDen}}&ngayDi={{ngayDi}}&maViTri={{locationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue",
+                "tim-phong-trong"
+              ],
+              "query": [
+                {
+                  "key": "ngayDen",
+                  "value": "{{ngayDen}}"
+                },
+                {
+                  "key": "ngayDi",
+                  "value": "{{ngayDi}}"
+                },
+                {
+                  "key": "maViTri",
+                  "value": "{{locationId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E6 - Lịch đã đặt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Chỉ có ngày\", () => {",
+                  "  pm.expect(content).to.have.length(1);",
+                  "  pm.expect(content[0]).to.have.all.keys(\"ngayDen\", \"ngayDi\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue/{{roomId}}/lich-da-dat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue",
+                "{{roomId}}",
+                "lich-da-dat"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B3 - Xem đơn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dat-phong/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dat-phong",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B4 - Sửa đơn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Đổi được số khách\", () => {",
+                  "  pm.expect(content.soLuongKhach).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maPhong\": {{roomId}},\n  \"ngayDen\": \"{{ngayDen}}\",\n  \"ngayDi\": \"{{ngayDi}}\",\n  \"soLuongKhach\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/dat-phong/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dat-phong",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B1 - Tất cả đơn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có dữ liệu vừa tạo\", () => {",
+                  "  pm.expect(content.map(({ id }) => id)).to.include(Number(pm.collectionVariables.get(\"bookingId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dat-phong",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dat-phong"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B6 - Đơn của tôi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có dữ liệu vừa tạo\", () => {",
+                  "  pm.expect(content.map(({ id }) => id)).to.include(Number(pm.collectionVariables.get(\"bookingId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dat-phong/lay-theo-nguoi-dung/{{guestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dat-phong",
+                "lay-theo-nguoi-dung",
+                "{{guestId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E5 - Đơn của phòng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có dữ liệu vừa tạo\", () => {",
+                  "  pm.expect(content.map(({ id }) => id)).to.include(Number(pm.collectionVariables.get(\"bookingId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{hostToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dat-phong/lay-theo-phong/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dat-phong",
+                "lay-theo-phong",
+                "{{roomId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P7 - Phòng đang có đơn trả 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 409\", () => pm.response.to.have.status(409));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(409);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "  pm.expect(content).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{hostToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue",
+                "{{roomId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B5 - Huỷ đơn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Trả id đã xoá\", () => {",
+                  "  pm.expect(content.id).to.eql(Number(pm.collectionVariables.get(\"bookingId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dat-phong/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dat-phong",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Bình luận",
+      "item": [
+        {
+          "name": "P4 - Tìm phòng Chi đã ở",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Đúng dạng phân trang\", () => {",
+                  "  pm.expect(content).to.have.all.keys(\"pageIndex\", \"pageSize\", \"totalRow\", \"data\");",
+                  "  pm.expect(content.data.length).to.be.at.most(content.pageSize);",
+                  "});",
+                  "pm.collectionVariables.set(\"reviewRoomId\", content.data[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue/phan-trang-tim-kiem?keyword=cau rong",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue",
+                "phan-trang-tim-kiem"
+              ],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "cau rong"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C2 - Bình luận",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 201\", () => pm.response.to.have.status(201));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(201);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.collectionVariables.set(\"commentId\", content.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{reviewerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maPhong\": {{reviewRoomId}},\n  \"noiDung\": \"Phòng sạch, view đẹp\",\n  \"saoBinhLuan\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/binh-luan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "binh-luan"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C2 - Bình luận lần hai trả 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 409\", () => pm.response.to.have.status(409));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(409);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "  pm.expect(content).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{reviewerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maPhong\": {{reviewRoomId}},\n  \"noiDung\": \"Lần hai\",\n  \"saoBinhLuan\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/binh-luan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "binh-luan"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C2 - Chưa từng ở trả 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 403\", () => pm.response.to.have.status(403));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(403);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "  pm.expect(content).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maPhong\": {{reviewRoomId}},\n  \"noiDung\": \"Chưa ở\",\n  \"saoBinhLuan\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/binh-luan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "binh-luan"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C1 - Danh sách",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Trả một mảng\", () => {",
+                  "  pm.expect(content).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/binh-luan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "binh-luan"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C5 - Theo phòng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Có dữ liệu vừa tạo\", () => {",
+                  "  pm.expect(content.map(({ id }) => id)).to.include(Number(pm.collectionVariables.get(\"commentId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/binh-luan/lay-binh-luan-theo-phong/{{reviewRoomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "binh-luan",
+                "lay-binh-luan-theo-phong",
+                "{{reviewRoomId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C3 - Sửa bình luận",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Đổi được số sao\", () => {",
+                  "  pm.expect(content.saoBinhLuan).to.eql(4);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{reviewerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"noiDung\": \"Phòng tốt\",\n  \"saoBinhLuan\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/binh-luan/{{commentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "binh-luan",
+                "{{commentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C4 - Xoá bình luận",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Trả id đã xoá\", () => {",
+                  "  pm.expect(content.id).to.eql(Number(pm.collectionVariables.get(\"commentId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{reviewerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/binh-luan/{{commentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "binh-luan",
+                "{{commentId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. Dọn dữ liệu thử",
+      "item": [
+        {
+          "name": "P7 - Xoá phòng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Trả id đã xoá\", () => {",
+                  "  pm.expect(content.id).to.eql(Number(pm.collectionVariables.get(\"roomId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{hostToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/phong-thue/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "phong-thue",
+                "{{roomId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "V6 - Xoá vị trí",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Trả id đã xoá\", () => {",
+                  "  pm.expect(content.id).to.eql(Number(pm.collectionVariables.get(\"locationId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vi-tri/{{locationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vi-tri",
+                "{{locationId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "U3 - Xoá khách",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 200\", () => pm.response.to.have.status(200));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(200);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "});",
+                  "pm.test(\"Trả id đã xoá\", () => {",
+                  "  pm.expect(content.id).to.eql(Number(pm.collectionVariables.get(\"guestId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users?id={{guestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{guestId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A2 - Token của người đã bị xoá trả 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả mã 401\", () => pm.response.to.have.status(401));",
+                  "const { statusCode, message, content, dateTime } = pm.response.json();",
+                  "pm.test(\"Đúng dạng trả về chung\", () => {",
+                  "  pm.expect(statusCode).to.eql(401);",
+                  "  pm.expect(message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(new Date(dateTime).toString()).to.not.eql(\"Invalid Date\");",
+                  "  pm.expect(content).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{guestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{guestId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
