@@ -12,6 +12,12 @@ export const listByUser = async (req, res) => {
   sendSuccess(res, 200, "Lấy đơn đặt theo người dùng thành công", bookings);
 };
 
+export const listByRoom = async (req, res) => {
+  const { user, params } = res.locals;
+  const bookings = await bookingsService.listBookingsByRoom(user, params.maPhong);
+  sendSuccess(res, 200, "Lấy đơn đặt theo phòng thành công", bookings);
+};
+
 export const getById = async (req, res) => {
   const booking = await bookingsService.getBooking(res.locals.user, res.locals.params.id);
   sendSuccess(res, 200, "Lấy đơn đặt phòng thành công", booking);

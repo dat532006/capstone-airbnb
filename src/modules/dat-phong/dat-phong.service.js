@@ -4,7 +4,7 @@ import { getToday } from "../../common/dates.js";
 import { assertOwnerOrAdmin, invalidToken, isAdmin } from "../../common/permissions.js";
 import { prisma } from "../../common/prisma.js";
 import { USER_SUMMARY } from "../../common/selects.js";
-import { roomNotFound } from "../phong-thue/phong-thue.service.js";
+import { getOwnedRoom, roomNotFound } from "../phong-thue/phong-thue.service.js";
 import { lockRooms } from "./lock-rooms.js";
 
 const BOOKING_VIEW = {
@@ -61,6 +61,11 @@ export const listBookings = () => findBookings({});
 export const listBookingsByUser = (actor, maNguoiDung) => {
   assertOwnerOrAdmin(actor, maNguoiDung);
   return findBookings({ maNguoiDung });
+};
+
+export const listBookingsByRoom = async (actor, maPhong) => {
+  await getOwnedRoom(actor, maPhong);
+  return findBookings({ maPhong });
 };
 
 export const getBooking = async (actor, id) => {
