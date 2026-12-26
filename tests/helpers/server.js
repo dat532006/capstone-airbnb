@@ -15,14 +15,14 @@ export const startServer = async (app) => {
 
 export const createClient =
   (baseUrl) =>
-  async (method, path, { body, token } = {}) => {
+  async (method, path, { body, form, token } = {}) => {
     const res = await fetch(`${baseUrl}${path}`, {
       method,
       headers: {
         ...(body !== undefined && { "Content-Type": "application/json" }),
         ...(token && { token }),
       },
-      body: typeof body === "string" ? body : JSON.stringify(body),
+      body: form ?? (typeof body === "string" ? body : JSON.stringify(body)),
     });
     return { status: res.status, headers: res.headers, body: await res.json() };
   };
