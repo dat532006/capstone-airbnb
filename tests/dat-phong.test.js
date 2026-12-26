@@ -249,6 +249,27 @@ test("đổi phòng phải chờ khoá của cả phòng cũ lẫn phòng mới"
   }
 });
 
+test("tài khoản hoặc phòng bị xoá đúng lúc đang đặt không gây lỗi 500", async () => {
+  const adminToken = signToken(admin.id);
+  for (let round = 0; round < 5; round += 1) {
+    const actor = await createUserRow(`tam${round}@example.com`);
+    const target = await createRoomRow(host.id, room.maViTri);
+    const [byDeletedUser, removedUser] = await Promise.all([
+      book(actor, 5, 6, { maPhong: target.id }),
+      request("DELETE", `/api/users?id=${actor.id}`, { token: adminToken }),
+    ]);
+    const statuses = `${byDeletedUser.status}/${removedUser.status}`;
+    assert.ok(["201/409", "401/200"].includes(statuses), statuses);
+
+    const [intoDeletedRoom, removedRoom] = await Promise.all([
+      book(guest, 15, 16, { maPhong: target.id }),
+      request("DELETE", `/api/phong-thue/${target.id}`, { token: signToken(host.id) }),
+    ]);
+    assert.ok([201, 404].includes(intoDeletedRoom.status), String(intoDeletedRoom.status));
+    assert.ok([200, 409].includes(removedRoom.status), String(removedRoom.status));
+  }
+});
+
 test("sửa và huỷ cùng một đơn cùng lúc không gây lỗi 500", async () => {
   for (let round = 0; round < 10; round += 1) {
     const { id } = await createRow(5, 8);

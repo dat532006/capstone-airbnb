@@ -1,5 +1,5 @@
 import { AppError } from "../common/app-error.js";
-import { forbidden, isAdmin } from "../common/permissions.js";
+import { forbidden, invalidToken, isAdmin } from "../common/permissions.js";
 import { prisma } from "../common/prisma.js";
 import { verifyToken } from "../common/token.js";
 
@@ -12,7 +12,7 @@ export const requireAuth = async (req, res, next) => {
   const id = verifyToken(token);
   const user =
     id && (await prisma.nguoiDung.findUnique({ where: { id }, omit: { password: true } }));
-  if (!user) throw new AppError(401, "Token không hợp lệ hoặc đã hết hạn");
+  if (!user) throw invalidToken();
 
   res.locals.user = user;
   next();
