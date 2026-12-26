@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.test
+public/images/*
+tests/.uploads/
+*.log
+
+# Đề bài là tài liệu của trung tâm, không đưa lên repository public.
+/*.pdf
+
+# Cấu hình riêng của từng máy
+.claude/
+.vscode/
