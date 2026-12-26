@@ -88,8 +88,8 @@ Router khai báo đường dẫn và middleware. Controller đọc dữ liệu v
 - Xong khi: `npm run lint` qua; `git status` không thấy `.env` và `node_modules`
 
 **T02. Database**
-- [ ] Docker Compose với PostgreSQL 17, cổng 5433, và một database riêng cho test
-- [ ] Schema và migration theo 03-database
+- [x] Docker Compose với PostgreSQL 17, cổng 5433, và một database riêng cho test
+- [x] Schema và migration theo 03-database
 - Xong khi: `migrate deploy` chạy được trên database trống; `migrate dev` lần hai không báo lệch; ghi hai đơn trùng ngày bằng SQL bị từ chối
 
 **T03. Khung Express**

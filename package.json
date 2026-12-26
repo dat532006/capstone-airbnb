@@ -8,7 +8,13 @@
     "node": "^22.12 || >=24.0"
   },
   "scripts": {
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "db:up": "docker compose up -d --wait",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "test:migrate": "node --env-file=.env.test node_modules/prisma/build/index.js migrate deploy",
+    "test": "node --env-file=.env.test --test --test-concurrency=1 \"tests/**/*.test.js\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
