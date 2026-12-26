@@ -131,6 +131,7 @@ Router khai báo đường dẫn và middleware. Controller đọc dữ liệu v
 
 **T10. Đặt phòng** (B1 đến B6)
 - [ ] Dùng chung `bookingInclude` để trả kèm tóm tắt phòng và người đặt
+- [ ] B2 và B4 ghi trong transaction, gọi `lockRoom` trước, theo mục 4 của 03-database
 - [ ] Đổi lỗi 23P01 thành 409, theo mục 5 của 03-database
 - Xong khi: 10 request đặt cùng phòng cùng ngày chỉ 1 thành công, 9 nhận 409; đến đúng ngày khách trước đi thì được; sửa đơn mà giữ nguyên ngày không tự báo trùng với chính nó; đơn đã tới ngày đến thì người đặt và chủ phòng không huỷ được nhưng admin huỷ được; đơn 31 đêm và đơn đặt trước 366 ngày trả 400; đổi giá phòng không làm đổi giá của đơn cũ
 
