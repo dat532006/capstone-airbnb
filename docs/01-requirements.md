@@ -134,7 +134,7 @@ Viết đủ 36 API theo swagger mẫu.
 **Đặt phòng**
 - BR11. `ngayDen` không ở quá khứ, tính theo giờ Việt Nam. `ngayDi` phải sau `ngayDen`. Mỗi đơn tối đa 30 đêm và `ngayDen` không quá 365 ngày kể từ hôm nay (D19).
 - BR12. `soLuongKhach` từ 1 tới sức chứa của phòng (`khach`).
-- BR13. Hai đơn của cùng một phòng không được trùng đêm. Khách mới đến đúng ngày khách cũ đi là hợp lệ. Database đảm bảo quy tắc này, code chỉ đổi lỗi thành 409.
+- BR13. Hai đơn của cùng một phòng không được trùng đêm. Khách mới đến đúng ngày khách cũ đi là hợp lệ. Database đảm bảo quy tắc này. Code khoá phòng trước khi ghi để tránh deadlock, và đổi lỗi trùng lịch thành 409.
 - BR14. Sửa đơn đặt cũng phải theo BR11, BR12 và BR13.
 - BR15. Đơn đã tới ngày đến thì không ai sửa được, và chỉ admin huỷ được (D11). Huỷ là xoá đơn, vì swagger dùng `DELETE` và không có trạng thái đơn.
 - BR19. Đơn lưu `giaTien` một đêm của phòng tại lúc đặt (D21). Sửa ngày hoặc số khách thì giữ giá cũ; đổi sang phòng khác thì lấy giá hiện tại của phòng mới.

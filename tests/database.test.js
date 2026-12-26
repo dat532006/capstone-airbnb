@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, beforeEach, test } from "node:test";
 import { isOverlapError } from "../src/common/database-errors.js";
 import { prisma } from "../src/common/prisma.js";
+import { lockRoom } from "../src/modules/dat-phong/lock-room.js";
 import {
   createLocationRow,
   createRoomRow,
@@ -27,8 +28,8 @@ beforeEach(async () => {
 
 after(() => prisma.$disconnect());
 
-const book = (ngayDen, ngayDi, data = {}) =>
-  prisma.datPhong.create({
+const book = (ngayDen, ngayDi, data = {}, client = prisma) =>
+  client.datPhong.create({
     data: {
       maPhong: room.id,
       maNguoiDung: guest.id,
@@ -40,19 +41,38 @@ const book = (ngayDen, ngayDi, data = {}) =>
     },
   });
 
+const lockAndBook = (ngayDen, ngayDi) =>
+  prisma.$transaction(async (tx) => {
+    await lockRoom(tx, room.id);
+    return book(ngayDen, ngayDi, {}, tx);
+  });
+
 const comment = (saoBinhLuan) =>
   prisma.binhLuan.create({
     data: { maPhong: room.id, maNguoiBinhLuan: guest.id, noiDung: "Phòng sạch", saoBinhLuan },
   });
 
-test("10 đơn trùng ngày ghi cùng lúc thì chỉ 1 đơn thành công", async () => {
-  const results = await Promise.allSettled(
-    Array.from({ length: 10 }, () => book("2027-01-10", "2027-01-15")),
-  );
-  const errors = results.filter(({ status }) => status === "rejected");
-  assert.equal(errors.length, 9);
-  assert.ok(errors.every(({ reason }) => isOverlapError(reason)));
-  assert.equal(await prisma.datPhong.count(), 1);
+test("nhiều đơn trùng ngày ghi cùng lúc thì chỉ 1 đơn thành công, không có deadlock", async () => {
+  for (let round = 0; round < 10; round += 1) {
+    const results = await Promise.allSettled(
+      Array.from({ length: 10 }, () => lockAndBook("2027-01-10", "2027-01-15")),
+    );
+    const errors = results.filter(({ status }) => status === "rejected");
+    assert.equal(errors.length, 9);
+    assert.ok(errors.every(({ reason }) => isOverlapError(reason)));
+    assert.equal(await prisma.datPhong.count(), 1);
+    await prisma.datPhong.deleteMany();
+  }
+});
+
+test("database chặn đơn trùng ngày kể cả khi code quên khoá phòng", async () => {
+  await book("2027-01-10", "2027-01-15");
+  await assert.rejects(book("2027-01-14", "2027-01-16"), isOverlapError);
+});
+
+test("khoá phòng không tồn tại trả về false", async () => {
+  assert.equal(await lockRoom(prisma, room.id), true);
+  assert.equal(await lockRoom(prisma, 2147483647), false);
 });
 
 test("đến đúng ngày khách trước đi, hoặc đặt phòng khác, thì không trùng", async () => {

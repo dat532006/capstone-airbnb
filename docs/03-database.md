@@ -175,6 +175,26 @@ Ràng buộc cuối đọc là: không có hai dòng nào vừa cùng `ma_phong`
 
 Nếu code tìm đơn trùng trước rồi mới ghi, hai request cùng lúc đều thấy phòng trống và cùng ghi thành công. Database kiểm tra ngay khi ghi nên không có khoảng hở này.
 
+### Vì sao vẫn phải khoá phòng trước khi ghi
+
+Ràng buộc giữ cho dữ liệu luôn đúng, nhưng khi nhiều đơn trùng ngày cùng ghi, các transaction có thể chờ lẫn nhau (deadlock, mã 40P01). PostgreSQL mất khoảng 1 giây để gỡ mỗi lần, và người dùng nhận lỗi 500 thay vì 409.
+
+Vì vậy B2 và B4 chạy trong một transaction, khoá dòng của phòng rồi mới ghi. Các đơn của cùng một phòng lần lượt chờ nhau, đơn của phòng khác không bị ảnh hưởng:
+
+```sql
+SELECT id FROM phong WHERE id = $1 FOR NO KEY UPDATE;
+```
+
+Kết quả đo trên máy cá nhân, mỗi vòng gửi các đơn trùng ngày cùng lúc:
+
+| Cách ghi | Số đơn mỗi vòng | Deadlock | Vòng chậm nhất |
+|---|---|---|---|
+| Không khoá | 10 | 15 lần trong 29 vòng | 5027 ms |
+| Có khoá | 10 | 0 lần trong 327 vòng | 79 ms |
+| Có khoá | 40 | 0 lần trong 91 vòng | 261 ms |
+
+Giá và sức chứa của phòng cũng được đọc sau khi khoá, nên không bị đổi giữa chừng.
+
 ## 5. Xử lý lỗi database
 
 | Mã Prisma | Mã PostgreSQL | Ở đâu | Kết quả |
