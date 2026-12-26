@@ -1,7 +1,7 @@
 import { AppError, invalidField } from "../../common/app-error.js";
 import { isOverlapError, mapDatabaseErrors } from "../../common/database-errors.js";
 import { getToday } from "../../common/dates.js";
-import { assertOwnerOrAdmin, isAdmin } from "../../common/permissions.js";
+import { assertOwnerOrAdmin, invalidToken, isAdmin } from "../../common/permissions.js";
 import { prisma } from "../../common/prisma.js";
 import { USER_SUMMARY } from "../../common/selects.js";
 import { roomNotFound } from "../phong-thue/phong-thue.service.js";
@@ -46,7 +46,8 @@ const pickRoom = (rooms, { maPhong, soLuongKhach }) => {
 
 const saveInTransaction = async (save) => {
   try {
-    return await prisma.$transaction(save);
+    // Phòng đã được khoá, nên P2003 chỉ xảy ra khi tài khoản người đặt vừa bị xoá.
+    return await mapDatabaseErrors(prisma.$transaction(save), { P2003: invalidToken() });
   } catch (err) {
     if (isOverlapError(err)) {
       throw new AppError(409, "Phòng đã có người đặt trong khoảng ngày này");
