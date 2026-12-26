@@ -5,7 +5,7 @@ import { uploadImage } from "../../middlewares/upload-image.js";
 import { validate } from "../../middlewares/validate.js";
 import { locationIdSchema } from "../vi-tri/vi-tri.schema.js";
 import * as roomsController from "./phong-thue.controller.js";
-import { roomIdSchema, roomSchema } from "./phong-thue.schema.js";
+import { availableRoomsSchema, roomIdSchema, roomSchema } from "./phong-thue.schema.js";
 
 export const roomsRouter = Router();
 
@@ -20,6 +20,16 @@ roomsRouter.get(
   "/phan-trang-tim-kiem",
   validate({ query: searchPageSchema }),
   roomsController.searchPage,
+);
+roomsRouter.get(
+  "/tim-phong-trong",
+  validate({ query: availableRoomsSchema }),
+  roomsController.listAvailable,
+);
+roomsRouter.get(
+  "/:id/lich-da-dat",
+  validate({ params: idSchema }),
+  roomsController.listBookedRanges,
 );
 roomsRouter.get("/:id", validate({ params: idSchema }), roomsController.getById);
 roomsRouter.post("/", requireAuth, validate({ body: roomSchema }), roomsController.create);

@@ -15,6 +15,16 @@ export const searchPage = async (req, res) => {
   sendSuccess(res, 200, "Tìm phòng thành công", page);
 };
 
+export const listAvailable = async (req, res) => {
+  const page = await roomsService.findAvailableRooms(res.locals.query);
+  sendSuccess(res, 200, "Tìm phòng trống thành công", page);
+};
+
+export const listBookedRanges = async (req, res) => {
+  const ranges = await roomsService.listBookedRanges(res.locals.params.id);
+  sendSuccess(res, 200, "Lấy lịch đã đặt thành công", ranges);
+};
+
 export const getById = async (req, res) => {
   const room = await roomsService.getRoom(res.locals.params.id);
   sendSuccess(res, 200, "Lấy phòng thành công", room);
