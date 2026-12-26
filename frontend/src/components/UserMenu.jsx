@@ -39,6 +39,11 @@ export function UserMenu() {
       {open && (
         <ul className="user-menu__list">
           <li>
+            <Link to="/chuyen-di" onClick={() => setOpen(false)}>
+              Chuyến đi của tôi
+            </Link>
+          </li>
+          <li>
             <Link to="/ho-so" onClick={() => setOpen(false)}>
               Hồ sơ của tôi
             </Link>
