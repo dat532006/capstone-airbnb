@@ -53,9 +53,16 @@ const integerText = (label, max) => {
 
 export const idText = (label) => integerText(label, MAX_INT);
 
+// Dùng cho id trong đường dẫn lẫn trong query.
+export const idSchema = z.object({ id: idText("Id") });
+
 export const paginationSchema = z.object({
   pageIndex: integerText("pageIndex", MAX_INT).default(1),
   pageSize: integerText("pageSize", 50).default(10),
+});
+
+export const searchPageSchema = paginationSchema.extend({
+  keyword: optionalText("Từ khoá", 255).transform((keyword) => keyword ?? ""),
 });
 
 // Kiểm tra trên chuỗi gốc, vì JavaScript âm thầm đổi "2027-02-30" thành ngày 2 tháng 3.
