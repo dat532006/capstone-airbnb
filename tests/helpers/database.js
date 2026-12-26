@@ -24,6 +24,11 @@ export const createLocationRow = (data = {}) =>
     data: { tenViTri: "Hồ Xuân Hương", tinhThanh: "Đà Lạt", quocGia: "Việt Nam", ...data },
   });
 
+export const createBookingRow = (maPhong, maNguoiDung, data) =>
+  prisma.datPhong.create({
+    data: { maPhong, maNguoiDung, soLuongKhach: 1, giaTien: 500000, ...data },
+  });
+
 export const createRoomRow = (maNguoiTao, maViTri, data = {}) =>
   prisma.phong.create({
     data: {
