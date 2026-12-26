@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+
+  @@map("role")
+}
+
+model NguoiDung {
+  id       Int        @id @default(autoincrement())
+  name     String     @db.VarChar(255)
+  email    String     @unique @db.VarChar(255)
+  password String     @map("pass_word") @db.VarChar(255)
+  phone    String?    @db.VarChar(20)
+  birthday DateTime?  @map("birth_day") @db.Date
+  gender   Boolean?
+  role     Role       @default(USER)
+  avatar   String?    @db.VarChar(500)
+  phong    Phong[]
+  datPhong DatPhong[]
+  binhLuan BinhLuan[]
+
+  @@map("nguoi_dung")
+}
+
+model ViTri {
+  id        Int     @id @default(autoincrement())
+  tenViTri  String  @map("ten_vi_tri") @db.VarChar(255)
+  tinhThanh String  @map("tinh_thanh") @db.VarChar(255)
+  quocGia   String  @map("quoc_gia") @db.VarChar(255)
+  hinhAnh   String? @map("hinh_anh") @db.VarChar(500)
+  phong     Phong[]
+
+  @@map("vi_tri")
+}
+
+model Phong {
+  id         Int        @id @default(autoincrement())
+  tenPhong   String     @map("ten_phong") @db.VarChar(255)
+  khach      Int
+  phongNgu   Int        @map("phong_ngu")
+  giuong     Int
+  phongTam   Int        @map("phong_tam")
+  moTa       String?    @map("mo_ta") @db.VarChar(2000)
+  giaTien    Int        @map("gia_tien")
+  mayGiat    Boolean    @default(false) @map("may_giat")
+  banLa      Boolean    @default(false) @map("ban_la")
+  tivi       Boolean    @default(false)
+  dieuHoa    Boolean    @default(false) @map("dieu_hoa")
+  wifi       Boolean    @default(false)
+  bep        Boolean    @default(false)
+  doXe       Boolean    @default(false) @map("do_xe")
+  hoBoi      Boolean    @default(false) @map("ho_boi")
+  banUi      Boolean    @default(false) @map("ban_ui")
+  hinhAnh    String?    @map("hinh_anh") @db.VarChar(500)
+  maViTri    Int        @map("ma_vi_tri")
+  maNguoiTao Int        @map("ma_nguoi_tao")
+  viTri      ViTri      @relation(fields: [maViTri], references: [id], onDelete: Restrict)
+  nguoiTao   NguoiDung  @relation(fields: [maNguoiTao], references: [id], onDelete: Restrict)
+  datPhong   DatPhong[]
+  binhLuan   BinhLuan[]
+
+  @@index([maViTri])
+  @@index([maNguoiTao])
+  @@map("phong")
+}
+
+model DatPhong {
+  id           Int       @id @default(autoincrement())
+  maPhong      Int       @map("ma_phong")
+  maNguoiDung  Int       @map("ma_nguoi_dat")
+  ngayDen      DateTime  @map("ngay_den") @db.Date
+  ngayDi       DateTime  @map("ngay_di") @db.Date
+  soLuongKhach Int       @map("so_luong_khach")
+  giaTien      Int       @map("gia_tien")
+  phong        Phong     @relation(fields: [maPhong], references: [id], onDelete: Restrict)
+  nguoiDung    NguoiDung @relation(fields: [maNguoiDung], references: [id], onDelete: Restrict)
+
+  @@index([maPhong])
+  @@index([maNguoiDung])
+  @@map("dat_phong")
+}
+
+model BinhLuan {
+  id              Int       @id @default(autoincrement())
+  maPhong         Int       @map("ma_phong")
+  maNguoiBinhLuan Int       @map("ma_nguoi_binh_luan")
+  ngayBinhLuan    DateTime  @default(now()) @map("ngay_binh_luan")
+  noiDung         String    @map("noi_dung") @db.VarChar(1000)
+  saoBinhLuan     Int       @map("sao_binh_luan")
+  phong           Phong     @relation(fields: [maPhong], references: [id], onDelete: Restrict)
+  nguoiBinhLuan   NguoiDung @relation(fields: [maNguoiBinhLuan], references: [id], onDelete: Restrict)
+
+  @@unique([maPhong, maNguoiBinhLuan])
+  @@index([maNguoiBinhLuan])
+  @@map("binh_luan")
+}
