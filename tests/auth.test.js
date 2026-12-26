@@ -55,11 +55,19 @@ test("đăng ký bỏ qua id và role do client gửi", async () => {
   assert.notEqual(body.content.id, 999);
 });
 
-test("trường không bắt buộc gửi rỗng thì lưu null", async () => {
-  const { status, body } = await signup({ phone: "", birthday: "", gender: null });
-  const { phone, birthday, gender } = body.content;
-  assert.equal(status, 201);
-  assert.deepEqual([phone, birthday, gender], [null, null, null]);
+test("trường không bắt buộc gửi rỗng hoặc toàn khoảng trắng thì lưu null", async () => {
+  for (const [index, blank] of ["", "   "].entries()) {
+    const email = `rong${index}@example.com`;
+    const { status, body } = await signup({ email, phone: blank, birthday: blank, gender: null });
+    const { phone, birthday, gender } = body.content;
+    assert.equal(status, 201);
+    assert.deepEqual([phone, birthday, gender], [null, null, null]);
+  }
+});
+
+test("khoảng trắng hai đầu của số điện thoại và ngày sinh được bỏ", async () => {
+  const { body } = await signup({ phone: " 0901234567 ", birthday: " 2000-05-20 " });
+  assert.deepEqual([body.content.phone, body.content.birthday], ["0901234567", "2000-05-20"]);
 });
 
 test("email trùng khác hoa thường và khoảng trắng trả 409", async () => {

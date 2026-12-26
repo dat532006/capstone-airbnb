@@ -19,14 +19,17 @@ export const requiredText = (label, max) =>
     .min(1, `${label} không được để trống`)
     .max(max, `${label} tối đa ${max} ký tự`);
 
-// Không gửi, gửi null hoặc gửi rỗng đều thành null.
+const trimText = (value) => (typeof value === "string" ? value.trim() : value);
+
+// Không gửi, gửi null hoặc gửi chuỗi rỗng đều thành null.
+export const optionalField = (field) =>
+  z.preprocess((value) => {
+    const trimmed = trimText(value);
+    return trimmed === undefined || trimmed === "" ? null : trimmed;
+  }, field.nullable());
+
 export const optionalText = (label, max) =>
-  stringField(label)
-    .trim()
-    .max(max, `${label} tối đa ${max} ký tự`)
-    .nullable()
-    .default(null)
-    .transform((value) => value || null);
+  optionalField(stringField(label).max(max, `${label} tối đa ${max} ký tự`));
 
 export const emailField = stringField("Email")
   .trim()
@@ -68,9 +71,12 @@ export const searchPageSchema = paginationSchema.extend({
 // Kiểm tra trên chuỗi gốc, vì JavaScript âm thầm đổi "2027-02-30" thành ngày 2 tháng 3.
 // Lấy đúng phần ngày client đã ghi, không đổi múi giờ.
 export const dayField = (label) =>
-  z
-    .union([z.iso.date(), z.iso.datetime({ offset: true, local: true })], {
-      error: ({ input }) =>
-        input === undefined ? `${label} là bắt buộc` : `${label} phải là ngày có thật, dạng YYYY-MM-DD`,
-    })
-    .transform((text) => new Date(text.slice(0, 10)));
+  z.preprocess(
+    trimText,
+    z
+      .union([z.iso.date(), z.iso.datetime({ offset: true, local: true })], {
+        error: ({ input }) =>
+          input === undefined ? `${label} là bắt buộc` : `${label} phải là ngày có thật, dạng YYYY-MM-DD`,
+      })
+      .transform((text) => new Date(text.slice(0, 10))),
+  );

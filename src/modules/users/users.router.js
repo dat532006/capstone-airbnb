@@ -1,9 +1,22 @@
 import { Router } from "express";
+import { isAdmin } from "../../common/permissions.js";
 import { idSchema, searchPageSchema } from "../../common/validators.js";
 import { requireAdmin, requireAuth } from "../../middlewares/require-auth.js";
 import { validate } from "../../middlewares/validate.js";
 import * as usersController from "./users.controller.js";
-import { createUserSchema, nameParamsSchema, validateProfile } from "./users.schema.js";
+import {
+  adminProfileSchema,
+  createUserSchema,
+  nameParamsSchema,
+  profileSchema,
+} from "./users.schema.js";
+
+const validateAsUser = validate({ body: profileSchema });
+const validateAsAdmin = validate({ body: adminProfileSchema });
+
+// role do USER gửi bị bỏ qua, nên cũng không được báo lỗi khi giá trị sai.
+const validateProfile = (req, res, next) =>
+  (isAdmin(res.locals.user) ? validateAsAdmin : validateAsUser)(req, res, next);
 
 export const usersRouter = Router();
 
