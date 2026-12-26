@@ -250,18 +250,23 @@ const bookedRanges = await prisma.datPhong.findMany({
 **Đơn đặt trả kèm tóm tắt (B1 đến B4, B6, E5)** dùng chung một `include`, nên chỉ tốn một lần gọi Prisma cho cả danh sách:
 
 ```js
-export const bookingInclude = {
-  phong: { select: { id: true, tenPhong: true, hinhAnh: true, khach: true } },
-  nguoiDung: { select: { id: true, name: true, avatar: true } },
+const BOOKING_VIEW = {
+  include: {
+    phong: { select: { id: true, tenPhong: true, hinhAnh: true, khach: true } },
+    nguoiDung: USER_SUMMARY, // id, name, avatar
+  },
 };
 ```
 
 **Phòng trả kèm vị trí và người tạo (P1 đến P8, E1)** cũng dùng chung một `include`:
 
 ```js
-export const roomInclude = {
-  viTri: { select: { id: true, tenViTri: true, tinhThanh: true } },
-  nguoiTao: { select: { id: true, name: true, avatar: true } },
+const ROOM_VIEW = {
+  omit: { maNguoiTao: true },
+  include: {
+    viTri: { select: { id: true, tenViTri: true, tinhThanh: true } },
+    nguoiTao: USER_SUMMARY,
+  },
 };
 ```
 

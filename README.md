@@ -1,22 +1,22 @@
 # Capstone Airbnb
 
-API đặt phòng kiểu Airbnb, viết theo [swagger mẫu](https://airbnbnew.cybersoft.edu.vn/swagger) của CyberSoft: 36 API theo đề bài và 3 API thêm (tìm phòng trống, lịch đã đặt, đơn đặt theo phòng).
+An Airbnb-style booking API that follows the CyberSoft [reference Swagger](https://airbnbnew.cybersoft.edu.vn/swagger). It covers all 36 required endpoints and adds 3 more: available room search, booked dates of a room, and bookings by room.
 
-**Công nghệ:** Node.js, Express 5, Prisma 7, PostgreSQL 17, JWT, Cloudinary. Giao diện dùng React 19 và Vite.
+**Tech stack:** Node.js, Express 5, Prisma 7, PostgreSQL 17, JWT, Cloudinary. The front end uses React 19 and Vite.
 
-## Điểm chính
+## Highlights
 
-- **Không đặt trùng lịch.** PostgreSQL chặn hai đơn trùng ngày của cùng một phòng, kể cả khi nhiều người đặt cùng lúc.
-- **Giữ giá lúc đặt.** Chủ phòng đổi giá không làm đổi các đơn cũ.
-- **Chỉ người đã ở mới được bình luận**, mỗi người một lần cho mỗi phòng.
-- **Phân quyền** theo admin, chủ phòng, người đặt và người viết bình luận.
-- **Tìm kiếm không cần gõ dấu**, có phân trang.
+- **No double bookings.** PostgreSQL rejects overlapping bookings of the same room, even when many guests book at the same time.
+- **Prices are locked in.** A booking keeps the price it was made at, even if the host changes the price later.
+- **Only past guests can review**, once per room.
+- **Role and ownership checks** for admins, hosts, guests and review authors.
+- **Accent-insensitive search** with pagination: "da lat" finds "Đà Lạt".
 
-## Chạy trên máy
+## Run locally
 
-Cần có [Node.js](https://nodejs.org) 24 (hoặc từ 22.12) và [Docker Desktop](https://www.docker.com/products/docker-desktop/) đang mở. Các lệnh dưới đây dùng PowerShell.
+You need [Node.js](https://nodejs.org) 24 (22.12 or later also works) and [Docker Desktop](https://www.docker.com/products/docker-desktop/) running. The commands below are for PowerShell.
 
-**1. Tải mã nguồn và cài thư viện**
+**1. Get the code and install packages**
 
 ```powershell
 git clone https://github.com/dat532006/capstone-airbnb.git
@@ -24,15 +24,15 @@ cd capstone-airbnb
 npm ci
 ```
 
-**2. Tạo file `.env`**
+**2. Create `.env`**
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Mở `.env` và điền `ADMIN_PASSWORD` (ít nhất 6 ký tự). Các giá trị còn lại dùng được ngay. Nếu cổng 5433 đã có chương trình khác dùng thì đổi cả `DB_PORT` và `DATABASE_URL`.
+Open `.env` and set `ADMIN_PASSWORD` (at least 6 characters). The other values work as they are. If port 5433 is already in use, change both `DB_PORT` and `DATABASE_URL`.
 
-**3. Tạo database và dữ liệu mẫu**
+**3. Create the database and sample data**
 
 ```powershell
 npm run db:up
@@ -41,17 +41,17 @@ npm run db:deploy
 npm run db:seed
 ```
 
-**4. Chạy server**
+**4. Start the server**
 
 ```powershell
 npm run dev
 ```
 
-Mở <http://localhost:3000/swagger> để xem và gọi thử các API.
+Open <http://localhost:3000/swagger> to browse and try the API.
 
-**5. Chạy giao diện**
+**5. Start the front end**
 
-Mở thêm một cửa sổ PowerShell trong thư mục dự án:
+Open a second PowerShell window in the project folder:
 
 ```powershell
 cd frontend
@@ -59,31 +59,33 @@ npm ci
 npm run dev
 ```
 
-Mở <http://localhost:5173>. Nếu server không chạy ở cổng 3000 thì chép `frontend/.env.example` thành `frontend/.env` và sửa địa chỉ.
+Open <http://localhost:5173>. If the server does not run on port 3000, copy `frontend/.env.example` to `frontend/.env` and change the address.
 
-### Tài khoản có sẵn
+The front end is in progress. It currently has the sign-up, sign-in and profile pages.
 
-| Vai trò | Email | Mật khẩu |
+### Accounts
+
+| Role | Email | Password |
 |---|---|---|
-| Admin | `ADMIN_EMAIL` trong `.env` | `ADMIN_PASSWORD` trong `.env` |
-| Người dùng | `an@example.com`, `binh@example.com`, `chi@example.com` | `MatKhauMau123` |
+| Admin | `ADMIN_EMAIL` in `.env` | `ADMIN_PASSWORD` in `.env` |
+| User | `an@example.com`, `binh@example.com`, `chi@example.com` | `MatKhauMau123` |
 
-Seed không đổi mật khẩu của admin đã có. Muốn đổi thì xoá tài khoản đó rồi chạy lại `npm run db:seed`.
+The seed never changes the password of an existing admin.
 
-### Gọi API cần đăng nhập
+### Authentication
 
-Gọi `POST /api/auth/signin`, lấy `content.token` rồi gửi trong header `token` (không có tiền tố `Bearer`). Trên Swagger UI, dán token vào nút **Authorize**.
+Call `POST /api/auth/signin` and send `content.token` in the `token` header, without a `Bearer` prefix. In Swagger UI, paste the token into **Authorize**.
 
-## Kiểm tra
+## Tests
 
-Test dùng database riêng, không đụng tới dữ liệu ở trên. Chỉ cần chuẩn bị một lần:
+Tests use a separate database, so your local data is safe. Set it up once:
 
 ```powershell
 Copy-Item .env.test.example .env.test
 npm run test:migrate
 ```
 
-Nếu đã đổi cổng database ở bước 2 thì sửa cả `.env.test`. Sau đó:
+If you changed the database port in step 2, change it in `.env.test` too. Then run:
 
 ```powershell
 npm test
@@ -92,71 +94,81 @@ npm run lint
 
 ### Postman
 
-Nhập file [`postman/capstone-airbnb.postman_collection.json`](postman/capstone-airbnb.postman_collection.json), điền `adminEmail` và `adminPassword` ở tab **Variables**, rồi chạy cả collection từ trên xuống. Token được tự lưu, và dữ liệu thử được xoá ở cuối. Với các request upload, nếu Postman báo không thấy file thì chọn lại `postman/sample-image.png`.
+1. Import [`postman/capstone-airbnb.postman_collection.json`](postman/capstone-airbnb.postman_collection.json).
+2. Fill in `adminEmail` and `adminPassword` in the **Variables** tab.
+3. Run the whole collection from top to bottom. It saves the tokens for you and deletes its test data at the end.
 
-Chạy bằng dòng lệnh khi server đang mở, thay `MAT_KHAU_ADMIN` bằng mật khẩu trong `.env`:
+If an upload request cannot find its file, select `postman/sample-image.png` again.
+
+You can also run it from the command line while the server is running. Replace `ADMIN_PASSWORD` with the password in your `.env`:
 
 ```powershell
-npx newman run postman/capstone-airbnb.postman_collection.json --working-dir postman --env-var "adminPassword=MAT_KHAU_ADMIN"
+npx newman run postman/capstone-airbnb.postman_collection.json --working-dir postman --env-var "adminPassword=ADMIN_PASSWORD"
 ```
 
-## Biến môi trường
+## Environment variables
 
-| Biến | Ý nghĩa |
+| Variable | Description |
 |---|---|
-| `PORT` | Cổng của server, mặc định 3000 |
-| `DB_PORT` | Cổng của PostgreSQL trong Docker, chỉ dùng trên máy cá nhân |
-| `DATABASE_URL` | Địa chỉ PostgreSQL |
-| `JWT_SECRET` | Khoá ký token, ít nhất 32 ký tự. Phải đổi khi deploy |
-| `JWT_EXPIRES_IN` | Thời hạn token, bắt buộc có đơn vị, ví dụ `1d` |
-| `IMAGE_STORAGE` | `local` lưu ảnh trên máy, `cloudinary` lưu trên Cloudinary |
-| `UPLOAD_DIR` | Thư mục ảnh khi dùng `local` |
-| `CLOUDINARY_URL`, `CLOUDINARY_FOLDER` | Tài khoản và thư mục khi dùng `cloudinary` |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Tài khoản admin do seed tạo |
+| `PORT` | Server port, 3000 by default |
+| `DB_PORT` | PostgreSQL port in Docker, for local use only |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `JWT_SECRET` | Key used to sign tokens, at least 32 characters. Change it before deploying |
+| `JWT_EXPIRES_IN` | Token lifetime. A unit is required, for example `1d` |
+| `IMAGE_STORAGE` | `local` keeps images on disk, `cloudinary` keeps them on Cloudinary |
+| `UPLOAD_DIR` | Image folder when using `local` |
+| `CLOUDINARY_URL`, `CLOUDINARY_FOLDER` | Account and folder when using `cloudinary` |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin account created by the seed |
 
-## Deploy lên Render
+The front end has one variable, `VITE_API_ORIGIN`: the API address without `/api` at the end.
 
-Cấu hình nằm trong [`render.yaml`](render.yaml). Migration và dữ liệu mẫu tự chạy ở mỗi lần build.
+## Deployment
 
-1. Tạo project PostgreSQL 17 trên [Neon](https://neon.com) và chép connection string loại **direct** (không có `-pooler`).
-2. Trên [Render](https://render.com), chọn **New > Blueprint** và chọn repository này.
-3. Nhập `DATABASE_URL`, `ADMIN_EMAIL` và `ADMIN_PASSWORD`. `JWT_SECRET` được Render tự tạo.
-4. Khi build xong, mở `https://<tên-service>.onrender.com/swagger`.
+### API on Render
 
-Gói miễn phí của Render xoá các file trên ổ đĩa mỗi khi khởi động lại, nên ảnh upload sẽ mất. Để giữ ảnh, tạo tài khoản [Cloudinary](https://cloudinary.com) rồi vào tab **Environment** của service, thêm `CLOUDINARY_URL` và đổi `IMAGE_STORAGE` thành `cloudinary`. Khi đó cũng sửa `IMAGE_STORAGE` trong `render.yaml`, nếu không lần đồng bộ sau sẽ đổi lại thành `local`.
+The setup is in [`render.yaml`](render.yaml). Migrations and sample data run on every build.
 
-## Deploy giao diện lên Vercel
+1. Create a PostgreSQL 17 project on [Neon](https://neon.com) and copy the **direct** connection string (without `-pooler`).
+2. On [Render](https://render.com), choose **New > Blueprint** and select this repository.
+3. Enter `DATABASE_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Render generates `JWT_SECRET`.
+4. When the build finishes, open `https://<service-name>.onrender.com/swagger`.
 
-Làm sau khi đã có địa chỉ của Render.
+Render's free plan deletes files on disk at every restart, so uploaded images are lost. To keep them, create a [Cloudinary](https://cloudinary.com) account, add `CLOUDINARY_URL` in the service's **Environment** tab and set `IMAGE_STORAGE` to `cloudinary`. Change `IMAGE_STORAGE` in `render.yaml` as well, or the next sync will set it back to `local`.
 
-1. Trên [Vercel](https://vercel.com), chọn **Add New > Project** và chọn repository này.
-2. Đặt **Root Directory** là `frontend`.
-3. Thêm biến `VITE_API_ORIGIN` là địa chỉ Render, không có `/api` ở cuối, ví dụ `https://<tên-service>.onrender.com`.
-4. Bấm **Deploy**. Đổi biến này về sau thì phải deploy lại, vì nó được đọc lúc build.
+### Front end on Vercel
 
-## Cấu trúc thư mục
+Do this once the API has an address on Render.
+
+1. On [Vercel](https://vercel.com), choose **Add New > Project** and select this repository.
+2. Set **Root Directory** to `frontend`.
+3. Add `VITE_API_ORIGIN` with the Render address, for example `https://<service-name>.onrender.com`.
+4. Click **Deploy**. The variable is read at build time, so redeploy if you change it later.
+
+## Project structure
 
 ```
-prisma/            schema, migration và dữ liệu mẫu
+prisma/            schema, migrations and sample data
 src/
-  app.js           khai báo middleware và router
-  server.js        mở cổng
-  common/          phần dùng chung: env, prisma, validator, lưu ảnh...
-  middlewares/     xác thực, kiểm tra dữ liệu, nhận ảnh, xử lý lỗi
-  modules/         mỗi thư mục là một nhóm API: router, schema, controller, service
-  swagger/         tài liệu OpenAPI
-tests/             test tự động
-postman/           collection Postman
-frontend/          giao diện React
-docs/              tài liệu thiết kế
+  app.js           middleware and routers
+  server.js        starts the server
+  common/          shared code: env, Prisma, validators, image storage...
+  middlewares/     authentication, validation, uploads, error handling
+  modules/         one folder per API group: router, schema, controller, service
+  swagger/         OpenAPI document
+tests/             automated tests
+postman/           Postman collection
+frontend/          React front end
+docs/              design documents
 ```
 
-Mỗi request đi theo thứ tự: router → middleware → controller → service → Prisma.
+A request goes through the router, middleware, controller, service and then Prisma.
 
-## Tài liệu thiết kế
+## Design documents
 
-- [Yêu cầu và quy tắc nghiệp vụ](docs/01-requirements.md)
+These documents are written in Vietnamese.
+
+- [Requirements and business rules](docs/01-requirements.md)
 - [API contract](docs/02-api-contract.md)
-- [Database](docs/03-database.md)
-- [Kế hoạch công việc](docs/04-task-plan.md)
-- [Frontend](docs/05-frontend.md)
+- [Database design](docs/03-database.md)
+- [Task plan](docs/04-task-plan.md)
+- [Front end design](docs/05-frontend.md)

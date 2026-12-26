@@ -47,7 +47,7 @@ Sau T06, hai người có thể làm song song: một người làm T07, một n
 ├─ prisma/                  schema.prisma, migrations/, seed.js
 ├─ src/
 │  ├─ common/               env, prisma, response, app-error, pagination, dates, image-storage
-│  ├─ middlewares/          require-auth, require-admin, validate, upload-image, error-handler
+│  ├─ middlewares/          require-auth (có requireAdmin), validate, upload-image, error-handler
 │  ├─ modules/
 │  │  ├─ auth/              mỗi module: router, controller, service, schema
 │  │  ├─ users/
@@ -55,7 +55,7 @@ Sau T06, hai người có thể làm song song: một người làm T07, một n
 │  │  ├─ phong-thue/
 │  │  ├─ dat-phong/
 │  │  └─ binh-luan/
-│  ├─ openapi.json          mô tả API cho Swagger UI
+│  ├─ swagger/              tài liệu OpenAPI cho Swagger UI
 │  ├─ app.js                tạo app, không mở cổng (để test import được)
 │  └─ server.js             mở cổng
 ├─ tests/
@@ -150,6 +150,7 @@ T12 chỉ cần dữ liệu đơn đặt có sẵn trong seed, nên làm đượ
 - Xong khi: có test tự động so phương thức và đường dẫn trong `openapi.json` với danh sách 39 API viết sẵn trong test; collection chạy hai lần liên tiếp đều qua
 
 **T14. README**
+- [x] Viết bằng tiếng Anh. Các tài liệu trong `docs/` vẫn là tiếng Việt
 - Xong khi: clone về thư mục mới, chỉ làm theo README là chạy được với `IMAGE_STORAGE=local`
 
 **T15. Deploy backend** (N02), làm hai lần
