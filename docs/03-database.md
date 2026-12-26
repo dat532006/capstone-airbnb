@@ -182,8 +182,10 @@ Ràng buộc giữ cho dữ liệu luôn đúng, nhưng khi nhiều đơn trùng
 Vì vậy B2 và B4 chạy trong một transaction, khoá dòng của phòng rồi mới ghi. Các đơn của cùng một phòng lần lượt chờ nhau, đơn của phòng khác không bị ảnh hưởng:
 
 ```sql
-SELECT id FROM phong WHERE id = $1 FOR NO KEY UPDATE;
+SELECT id, khach, gia_tien FROM phong WHERE id IN ($1, $2) ORDER BY id FOR NO KEY UPDATE;
 ```
+
+Khi B4 đổi sang phòng khác thì khoá cả phòng cũ và phòng mới, luôn theo thứ tự id tăng dần. Nếu không, hai người đổi chéo phòng cho nhau đúng cùng lúc vẫn có thể deadlock: thử dồn dập thấy 8 lần trong 225 vòng, còn khi khoá cả hai phòng là 0 lần trong 650 vòng.
 
 Kết quả đo trên máy cá nhân, mỗi vòng gửi các đơn trùng ngày cùng lúc:
 

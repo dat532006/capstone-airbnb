@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, beforeEach, test } from "node:test";
 import { isOverlapError } from "../src/common/database-errors.js";
 import { prisma } from "../src/common/prisma.js";
-import { lockRoom } from "../src/modules/dat-phong/lock-room.js";
+import { lockRooms } from "../src/modules/dat-phong/lock-rooms.js";
 import {
   createLocationRow,
   createRoomRow,
@@ -43,7 +43,7 @@ const book = (ngayDen, ngayDi, data = {}, client = prisma) =>
 
 const lockAndBook = (ngayDen, ngayDi) =>
   prisma.$transaction(async (tx) => {
-    await lockRoom(tx, room.id);
+    await lockRooms(tx, [room.id]);
     return book(ngayDen, ngayDi, {}, tx);
   });
 
@@ -70,9 +70,9 @@ test("database chặn đơn trùng ngày kể cả khi code quên khoá phòng",
   await assert.rejects(book("2027-01-14", "2027-01-16"), isOverlapError);
 });
 
-test("khoá phòng không tồn tại trả về false", async () => {
-  assert.equal(await lockRoom(prisma, room.id), true);
-  assert.equal(await lockRoom(prisma, 2147483647), false);
+test("khoá phòng trả sức chứa và giá, bỏ qua phòng không tồn tại", async () => {
+  const { id, khach, giaTien } = room;
+  assert.deepEqual(await lockRooms(prisma, [id, 2147483647]), [{ id, khach, giaTien }]);
 });
 
 test("đến đúng ngày khách trước đi, hoặc đặt phòng khác, thì không trùng", async () => {

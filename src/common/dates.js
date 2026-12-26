@@ -7,3 +7,5 @@ const vietnamDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Min
 export const getToday = (now = new Date()) => new Date(vietnamDay.format(now));
 
 export const addDays = (date, days) => new Date(date.getTime() + days * DAY_MS);
+
+export const countDays = (from, to) => (to - from) / DAY_MS;
