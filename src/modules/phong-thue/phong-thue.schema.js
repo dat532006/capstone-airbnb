@@ -1,11 +1,14 @@
 import { z } from "zod";
+import { checkStay } from "../../common/stay.js";
 import {
   bodyIdField,
   booleanField,
+  dayField,
   idText,
   integerField,
   MAX_INT,
   optionalText,
+  paginationSchema,
   requiredText,
 } from "../../common/validators.js";
 
@@ -30,3 +33,12 @@ export const roomSchema = z.object({
 });
 
 export const roomIdSchema = z.object({ maPhong: idText("Mã phòng") });
+
+export const availableRoomsSchema = paginationSchema
+  .extend({
+    ngayDen: dayField("Ngày đến"),
+    ngayDi: dayField("Ngày đi"),
+    maViTri: idText("Mã vị trí").optional(),
+    soLuongKhach: idText("Số lượng khách").default(1),
+  })
+  .superRefine(checkStay);
