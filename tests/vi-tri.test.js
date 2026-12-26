@@ -120,7 +120,13 @@ test("file không hợp lệ bị từ chối và không để lại gì", async
   const { id } = await createLocationRow();
   const twoFiles = createImageForm();
   twoFiles.append("formFile", new Blob([PNG]), "hai.png");
+  const longText = createImageForm();
+  longText.append("ghiChu", "x".repeat(2000));
+  const manyFields = createImageForm();
+  for (let index = 0; index < 11; index += 1) manyFields.append("ghiChu", "x");
   const cases = {
+    "trường chữ quá dài": [longText, 400],
+    "quá nhiều trường chữ": [manyFields, 400],
     "file văn bản đổi đuôi": [createImageForm(Buffer.from("khong phai anh")), 400],
     "file rỗng": [createImageForm(Buffer.alloc(0)), 400],
     "sai tên trường": [createImageForm(PNG, "file"), 400],
