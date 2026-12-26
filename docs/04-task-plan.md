@@ -107,8 +107,8 @@ Router khai báo đường dẫn và middleware. Controller đọc dữ liệu v
 - Xong khi: gửi `role: "ADMIN"` vẫn tạo USER; email trùng khác hoa thường trả 409; sai email và sai mật khẩu trả cùng thông báo; không API nào trả `password`
 
 **T06. Xác thực và phân quyền**
-- [ ] `requireAuth` đọc header `token`, chỉ nhận HS256, đọc lại người dùng từ database
-- [ ] `requireAdmin`, và hàm dùng chung kiểm tra "chủ hoặc admin"
+- [x] `requireAuth` đọc header `token`, chỉ nhận HS256, đọc lại người dùng từ database
+- [x] `requireAdmin`, và hàm dùng chung kiểm tra "chủ hoặc admin"
 - Xong khi: token thiếu, sai, hết hạn hoặc của người đã xoá đều trả 401; admin vừa bị hạ quyền nhận 403 dù token cũ còn hạn
 
 **T07. Người dùng** (U1 đến U7)
