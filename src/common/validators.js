@@ -1,3 +1,4 @@
+import { truncates } from "bcryptjs";
 import { z } from "zod";
 
 // Giới hạn của kiểu INTEGER trong PostgreSQL.
@@ -26,6 +27,17 @@ export const optionalText = (label, max) =>
     .nullable()
     .default(null)
     .transform((value) => value || null);
+
+export const emailField = stringField("Email")
+  .trim()
+  .toLowerCase()
+  .max(255, "Email tối đa 255 ký tự")
+  .pipe(z.email("Email không đúng định dạng"));
+
+// bcrypt chỉ đọc 72 byte đầu, nên phải chặn mật khẩu dài hơn.
+export const newPasswordField = stringField("Mật khẩu")
+  .min(6, "Mật khẩu phải có ít nhất 6 ký tự")
+  .refine((value) => !truncates(value), "Mật khẩu tối đa 72 byte");
 
 // Số trong URL luôn là chuỗi. Kiểm tra bằng regex trước để loại "1e3", "0x10", "1.5".
 const integerText = (label, max) => {
