@@ -174,7 +174,8 @@ Lần 2, sau T14:
 - Xong khi: tải lại trang vẫn còn đăng nhập; token sai thì về trang đăng nhập; mở thẳng `/ho-so` khi chưa đăng nhập thì đăng nhập xong quay lại đúng trang; bản trên Vercel gọi được API thật
 
 **T17. Khách thuê**
-- [ ] Trang: `/`, `/tim-phong`, `/phong/:id`, `/chuyen-di`
+- [x] Trang: `/`, `/tim-phong`, `/phong/:id`, `/chuyen-di`
+- [x] Test tự động cho phần tính ngày, kiểm tra lịch và chọn API, chạy bằng `npm test` trong `frontend/`
 - Xong khi: tìm, đặt, sửa, huỷ và bình luận được từ đầu đến cuối; hai trình duyệt cùng đặt một phòng thì một bên thấy thông báo trùng lịch và ngày vừa kín; ngày hiển thị đúng khi máy đặt múi giờ khác Việt Nam
 
 **T18. Chủ phòng và quản trị**

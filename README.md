@@ -61,7 +61,7 @@ npm run dev
 
 Open <http://localhost:5173>. If the server does not run on port 3000, copy `frontend/.env.example` to `frontend/.env` and change the address.
 
-The front end is in progress. It currently has the sign-up, sign-in and profile pages.
+The front end is in progress. Guests can search, book, manage trips and write reviews. Pages for hosts and admins are not ready yet.
 
 ### Accounts
 
@@ -88,6 +88,14 @@ npm run test:migrate
 If you changed the database port in step 2, change it in `.env.test` too. Then run:
 
 ```powershell
+npm test
+npm run lint
+```
+
+The front end has its own checks:
+
+```powershell
+cd frontend
 npm test
 npm run lint
 ```

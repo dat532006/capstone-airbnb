@@ -1,7 +1,7 @@
 import { useId } from "react";
 
-// Có options thì là ô chọn, ngược lại là ô nhập.
-export function Field({ label, error, options, ...inputProps }) {
+// Có options thì là ô chọn, multiline thì là ô nhiều dòng, còn lại là ô nhập.
+export function Field({ label, error, options, multiline, ...inputProps }) {
   const id = useId();
   const props = {
     id,
@@ -9,6 +9,7 @@ export function Field({ label, error, options, ...inputProps }) {
     "aria-describedby": error ? `${id}-error` : undefined,
     ...inputProps,
   };
+  const Input = multiline ? "textarea" : "input";
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
@@ -21,7 +22,7 @@ export function Field({ label, error, options, ...inputProps }) {
           ))}
         </select>
       ) : (
-        <input {...props} />
+        <Input {...props} />
       )}
       {error && (
         <p id={`${id}-error`} className="field__error">

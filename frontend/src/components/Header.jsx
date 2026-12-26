@@ -1,15 +1,39 @@
-import { Link } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "../auth/auth-context.js";
+import { toQuery } from "../utils/stay.js";
 import { UserMenu } from "./UserMenu.jsx";
 
 export function Header() {
   const { status } = useAuth();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const keyword = params.get("keyword") ?? "";
+
+  const search = (event) => {
+    event.preventDefault();
+    const text = new FormData(event.currentTarget).get("keyword").trim();
+    navigate(`/tim-phong${toQuery({ keyword: text })}`);
+  };
+
   return (
     <header className="header">
       <Link to="/" className="header__brand">
         <img src="/favicon.svg" alt="" width="32" height="32" />
-        Capstone Airbnb
+        <span>Capstone Airbnb</span>
       </Link>
+      <search className="header__search">
+        <form onSubmit={search}>
+          <input
+            key={keyword}
+            type="search"
+            name="keyword"
+            defaultValue={keyword}
+            placeholder="Tìm theo tên phòng"
+            aria-label="Tìm theo tên phòng"
+            maxLength={255}
+          />
+        </form>
+      </search>
       {status === "user" && <UserMenu />}
       {status === "guest" && (
         <nav className="header__actions" aria-label="Tài khoản">

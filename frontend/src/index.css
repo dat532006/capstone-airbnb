@@ -19,6 +19,8 @@
 
 body,
 h1,
+h2,
+h3,
 p,
 ul {
   margin: 0;
@@ -34,6 +36,15 @@ h1 {
   line-height: 1.2;
 }
 
+h2 {
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: 16px;
+}
+
 img {
   display: block;
   max-width: 100%;
@@ -41,7 +52,8 @@ img {
 
 button,
 input,
-select {
+select,
+textarea {
   color: inherit;
   font: inherit;
 }
@@ -98,6 +110,39 @@ a {
   background: var(--accent-dark);
 }
 
+.button--danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.button--danger:hover {
+  background: #8c1d18;
+}
+
+.button--tab[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.link-button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
 .button:disabled,
 .button[aria-disabled="true"] {
   opacity: 0.6;
@@ -126,6 +171,20 @@ a {
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.header__search {
+  flex: 1;
+  max-width: 420px;
+}
+
+.header__search input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--soft);
 }
 
 .header__actions {
@@ -217,21 +276,258 @@ a {
   padding: 32px 24px 64px;
 }
 
-.hero {
+.page {
+  display: grid;
+  gap: 32px;
+}
+
+.page > * {
+  min-width: 0;
+}
+
+.page__lead {
+  font-size: clamp(30px, 5vw, 44px);
+}
+
+.page section {
+  display: grid;
+  gap: 16px;
+}
+
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-title a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.search-form {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(3, 1fr) auto;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.search-form .button {
+  height: 48px;
+  margin-top: 25px;
+}
+
+.photo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  background: #dcebe6;
+  object-fit: cover;
+}
+
+.photo--empty svg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  opacity: 0.55;
+}
+
+.location-list {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.location-card,
+.room-card {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  text-decoration: none;
+}
+
+.location-card .photo,
+.room-card .photo {
+  margin-bottom: 8px;
+}
+
+:is(.location-card, .room-card):hover :is(strong, h3) {
+  color: var(--accent);
+}
+
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 28px 20px;
+}
+
+.room-card h3 {
+  overflow-wrap: anywhere;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Chi tiết phòng */
+.room-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 40px;
+}
+
+.room-detail__info {
   display: grid;
   gap: 12px;
-  padding-block: 40px;
 }
 
-.hero h1 {
-  max-width: 16em;
-  font-size: clamp(32px, 5vw, 48px);
+.room-detail__info h1,
+.long-text {
+  overflow-wrap: anywhere;
 }
 
-.hero p {
-  max-width: 34em;
-  color: var(--muted);
+.room-detail__info .photo {
+  aspect-ratio: 16 / 9;
+}
+
+.long-text {
+  white-space: pre-line;
+}
+
+.amenities {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.booking-panel {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.booking-panel__price strong {
+  font-size: 22px;
+}
+
+.booking-panel__done,
+.booking-form,
+.comment-form {
+  display: grid;
+  gap: 14px;
+}
+
+.booking-form__total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.comments {
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.comment-form {
+  max-width: 560px;
+}
+
+.comment-list,
+.trip-list {
+  display: grid;
+  gap: 24px;
+}
+
+.comment {
+  display: flex;
+  gap: 12px;
+}
+
+.comment__body {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Chuyến đi */
+.trip {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.trip__body {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.trip .actions {
+  margin-top: 6px;
+}
+
+/* Hộp thoại */
+.modal {
+  width: min(480px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 28px 24px 24px;
+  border: 0;
+  border-radius: 16px;
+  color: inherit;
+}
+
+.modal::backdrop {
+  background: rgb(10 30 26 / 55%);
+}
+
+.modal h2 {
+  margin-bottom: 14px;
+  padding-right: 40px;
+  overflow-wrap: anywhere;
+}
+
+.modal__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
   font-size: 18px;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: var(--soft);
 }
 
 .hint {
@@ -315,7 +611,7 @@ a {
   font-weight: 600;
 }
 
-.field :is(input, select) {
+.field :is(input, select, textarea) {
   width: 100%;
   min-width: 0;
   height: 48px;
@@ -325,7 +621,18 @@ a {
   background: #fff;
 }
 
-.field :is(input, select)[aria-invalid] {
+.field textarea {
+  height: auto;
+  padding-block: 10px;
+  resize: vertical;
+}
+
+.field input:disabled {
+  border-color: var(--line);
+  background: var(--soft);
+}
+
+.field :is(input, select, textarea)[aria-invalid] {
   border-color: var(--danger);
   box-shadow: 0 0 0 1px var(--danger);
 }
@@ -358,9 +665,53 @@ a {
   margin-top: 6px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 900px) {
+  .room-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .search-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .search-form > :not(:nth-child(2), :nth-child(3)) {
+    grid-column: 1 / -1;
+  }
+
+  .search-form .button {
+    margin-top: 0;
+  }
+
+  .location-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --header-height: 120px;
+  }
+
   .header {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 8px 12px;
     padding-inline: 12px;
+  }
+
+  .header__search {
+    flex-basis: 100%;
+    order: 1;
+    max-width: none;
+  }
+
+  .trip {
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .location-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .header__actions .button {
@@ -374,5 +725,14 @@ a {
 
   .main {
     padding: 24px 16px 48px;
+  }
+}
+
+/* Màn hình hẹp chỉ còn đủ chỗ cho logo. */
+@media (max-width: 430px) {
+  .header__brand span {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
