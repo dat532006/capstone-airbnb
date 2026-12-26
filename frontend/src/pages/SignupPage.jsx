@@ -1,18 +1,16 @@
-import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { api } from "../api/client.js";
 import { useAuth } from "../auth/auth-context.js";
 import { Field } from "../components/Field.jsx";
 import { ProfileFields } from "../components/ProfileFields.jsx";
 import { FormError, SlowServerHint } from "../components/Status.jsx";
+import { useSubmit } from "../hooks/useSubmit.js";
 import { readProfileForm } from "../utils/forms.js";
 
 export function SignupPage() {
   const { signin } = useAuth();
   const { state } = useLocation();
   const navigate = useNavigate();
-  const [error, setError] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
 
   // API đăng ký không trả token, nên phải gọi thêm API đăng nhập.
   const signinAfterSignup = async ({ email, password }) => {
@@ -25,22 +23,12 @@ export function SignupPage() {
     }
   };
 
-  const submit = async (event) => {
-    event.preventDefault();
-    const form = readProfileForm(event.currentTarget);
-    setSubmitting(true);
-    setError(null);
-    try {
-      await api.post("/auth/signup", form);
-    } catch (err) {
-      setError(err);
-      setSubmitting(false);
-      return;
-    }
-    await signinAfterSignup(form);
-  };
+  const { error, errors, submitting, submit } = useSubmit(async (form) => {
+    const data = readProfileForm(form);
+    await api.post("/auth/signup", data);
+    await signinAfterSignup(data);
+  });
 
-  const errors = error?.fields ?? {};
   return (
     <form className="card-form" onSubmit={submit}>
       <title>Đăng ký | Capstone Airbnb</title>

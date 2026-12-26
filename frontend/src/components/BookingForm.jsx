@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSubmit } from "../hooks/useSubmit.js";
 import { addDays, countNights, getToday } from "../utils/dates.js";
 import { formatMoney } from "../utils/money.js";
 import { checkStay, MAX_DAYS_AHEAD } from "../utils/stay.js";
@@ -14,31 +15,20 @@ export function BookingForm(props) {
     ngayDi: initial.ngayDi,
     soLuongKhach: String(initial.soLuongKhach || 1),
   });
-  const [error, setError] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const stayErrors = checkStay(values, bookedRanges);
-  const errors = { ...error?.fields, ...stayErrors };
   const isStayValid = Object.keys(stayErrors).length === 0;
   const { ngayDen, ngayDi, soLuongKhach } = values;
   const nights = ngayDen && ngayDi && isStayValid ? countNights(ngayDen, ngayDi) : 0;
 
+  const { submitting, submit, clearError, ...result } = useSubmit(async () => {
+    if (isStayValid) await onSubmit({ ...values, soLuongKhach: Number(soLuongKhach) });
+  });
+  const errors = { ...result.errors, ...stayErrors };
+
   const change = ({ target }) => {
     setValues({ ...values, [target.name]: target.value });
-    setError(null);
-  };
-
-  const submit = async (event) => {
-    event.preventDefault();
-    if (!isStayValid) return;
-    setSubmitting(true);
-    setError(null);
-    try {
-      await onSubmit({ ...values, soLuongKhach: Number(soLuongKhach) });
-    } catch (err) {
-      setError(err);
-      setSubmitting(false);
-    }
+    clearError();
   };
 
   const today = getToday();
@@ -81,7 +71,7 @@ export function BookingForm(props) {
           {formatMoney(price)} x {nights} đêm <strong>{formatMoney(price * nights)}</strong>
         </p>
       )}
-      <FormError error={error} />
+      <FormError error={result.error} />
       <button type="submit" className="button button--primary" disabled={submitting}>
         {submitting ? "Đang gửi..." : submitLabel}
       </button>

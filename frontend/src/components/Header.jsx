@@ -1,4 +1,4 @@
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "../auth/auth-context.js";
 import { toQuery } from "../utils/stay.js";
 import { UserMenu } from "./UserMenu.jsx";
@@ -7,7 +7,9 @@ export function Header() {
   const { status } = useAuth();
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const keyword = params.get("keyword") ?? "";
+  const { pathname } = useLocation();
+  // Các trang quản trị cũng dùng keyword trên URL, nhưng cho ô tìm kiếm riêng của chúng.
+  const keyword = (pathname === "/tim-phong" && params.get("keyword")) || "";
 
   const search = (event) => {
     event.preventDefault();

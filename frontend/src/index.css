@@ -119,7 +119,7 @@ a {
   background: #8c1d18;
 }
 
-.button--tab[aria-pressed="true"] {
+.button--tab:is([aria-pressed="true"], .active) {
   background: var(--accent);
   color: #fff;
 }
@@ -481,6 +481,97 @@ a {
   margin-top: 6px;
 }
 
+/* Danh sách của chủ phòng và admin */
+.list-page {
+  display: grid;
+  gap: 20px;
+}
+
+.list-search {
+  display: flex;
+  gap: 8px;
+  max-width: 480px;
+}
+
+.list-search input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #84928f;
+  border-radius: 10px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table :is(th, td) {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.data-table th {
+  font-size: 14px;
+}
+
+.data-table .actions {
+  align-items: center;
+}
+
+.data-table .actions a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.with-photo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.with-photo .photo {
+  flex: none;
+  width: 72px;
+  border-radius: 8px;
+}
+
+.with-photo .photo svg {
+  width: 28px;
+  height: 28px;
+}
+
+.checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.checkbox-group legend {
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.checkbox-group input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
 /* Hộp thoại */
 .modal {
   width: min(480px, calc(100vw - 24px));
@@ -584,6 +675,10 @@ a {
   margin: 0 auto;
 }
 
+.card-form--wide {
+  max-width: 640px;
+}
+
 .card-form,
 .card-form__fields {
   display: grid;
@@ -619,6 +714,10 @@ a {
   border: 1px solid #84928f;
   border-radius: 10px;
   background: #fff;
+}
+
+.field input[type="file"] {
+  padding: 10px 12px;
 }
 
 .field textarea {
@@ -661,7 +760,7 @@ a {
   gap: 16px;
 }
 
-.avatar-picker .hint {
+.image-upload__hint {
   margin-top: 6px;
 }
 
@@ -703,6 +802,35 @@ a {
     flex-basis: 100%;
     order: 1;
     max-width: none;
+  }
+
+  .data-table,
+  .data-table :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .data-table thead {
+    display: none;
+  }
+
+  .data-table tr {
+    padding-block: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .data-table td {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 5px 0;
+    border: 0;
+  }
+
+  .data-table td::before {
+    color: var(--muted);
+    content: attr(data-label);
+    font-size: 14px;
   }
 
   .trip {
