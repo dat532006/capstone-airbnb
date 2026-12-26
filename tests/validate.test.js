@@ -81,7 +81,7 @@ test("lỗi có chủ đích giữ nguyên thông báo, lỗi bất ngờ không
 
 test("ngày lấy đúng phần client ghi và phải có thật", () => {
   const field = dayField("Ngày");
-  for (const text of ["2027-01-10", "2027-01-10T23:30:00+07:00", "2027-01-10T14:00:00Z"]) {
+  for (const text of [" 2027-01-10 ", "2027-01-10T23:30:00+07:00", "2027-01-10T14:00:00Z"]) {
     assert.deepEqual(field.parse(text), new Date("2027-01-10"), text);
   }
   for (const text of ["2027-02-30", "2027-02-30T14:00:00Z", "2027-1-5", "10/01/2027", "", null, 5]) {
