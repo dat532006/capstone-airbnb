@@ -6,7 +6,8 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const receive = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_FILE_SIZE, files: 1 },
+  // Client chỉ cần gửi file. Giới hạn các trường khác để không ai làm đầy bộ nhớ.
+  limits: { fileSize: MAX_FILE_SIZE, files: 1, fields: 10, fieldSize: 1024 },
 }).single(FIELD);
 
 const toUploadError = ({ code }) => {
