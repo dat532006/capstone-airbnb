@@ -9,6 +9,7 @@ import { bookingsRouter } from "./modules/dat-phong/dat-phong.router.js";
 import { roomsRouter } from "./modules/phong-thue/phong-thue.router.js";
 import { usersRouter } from "./modules/users/users.router.js";
 import { locationsRouter } from "./modules/vi-tri/vi-tri.router.js";
+import { swaggerRouter } from "./swagger/swagger.router.js";
 
 export const app = express();
 
@@ -21,6 +22,7 @@ if (env.IMAGE_STORAGE === "local") {
   app.use("/images", express.static(env.UPLOAD_DIR, { index: false }));
 }
 
+app.use("/swagger", swaggerRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/vi-tri", locationsRouter);

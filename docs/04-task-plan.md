@@ -145,8 +145,8 @@ T12 chỉ cần dữ liệu đơn đặt có sẵn trong seed, nên làm đượ
 ### Giai đoạn 4. Tài liệu và deploy
 
 **T13. Swagger UI và Postman** (N03)
-- [ ] Swagger UI tại `/swagger`, có ô nhập `token`
-- [ ] Postman tự lưu token sau khi đăng nhập, mỗi request có test
+- [x] Swagger UI tại `/swagger`, có ô nhập `token`. Tài liệu viết ở `src/swagger/`, xem dạng JSON tại `/swagger/openapi.json`
+- [x] Postman tự lưu token sau khi đăng nhập, mỗi request có test
 - Xong khi: có test tự động so phương thức và đường dẫn trong `openapi.json` với danh sách 39 API viết sẵn trong test; collection chạy hai lần liên tiếp đều qua
 
 **T14. README**
