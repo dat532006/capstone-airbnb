@@ -8,7 +8,7 @@ import {
   createUserRow,
   resetDatabase,
   toDate,
-} from "./helpers.js";
+} from "./helpers/database.js";
 
 let host;
 let guest;

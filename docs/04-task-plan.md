@@ -93,9 +93,9 @@ Router khai báo đường dẫn và middleware. Controller đọc dữ liệu v
 - Xong khi: `migrate deploy` chạy được trên database trống; `migrate dev` lần hai không báo lệch; ghi hai đơn trùng ngày bằng SQL bị từ chối
 
 **T03. Khung Express**
-- [ ] Lấy từ dự án `ORM`: kiểm tra biến môi trường, `AppError`, xử lý lỗi, `validate`, phân trang, chặn ký tự NUL. Đổi tên biến sang camelCase
-- [ ] Viết lại `resetDatabase` của test: xoá lần lượt bình luận, đơn đặt, phòng, vị trí, người dùng. Bản cũ dựa vào `CASCADE` nên sẽ lỗi với `RESTRICT`
-- [ ] Dạng trả về theo contract, có `content` và `dateTime`
+- [x] Lấy từ dự án `ORM`: kiểm tra biến môi trường, `AppError`, xử lý lỗi, `validate`, phân trang, chặn ký tự NUL. Đổi tên biến sang camelCase
+- [x] Viết lại `resetDatabase` của test: xoá lần lượt bình luận, đơn đặt, phòng, vị trí, người dùng. Bản cũ dựa vào `CASCADE` nên sẽ lỗi với `RESTRICT`
+- [x] Dạng trả về theo contract, có `content` và `dateTime`
 - Xong khi: đường dẫn lạ trả 404, JSON hỏng trả 400, JSON quá 100KB trả 413, đều đúng dạng của contract; `2027-02-30`, chuỗi có ký tự NUL và `pageIndex` quá lớn đều bị từ chối
 
 **T04. Dữ liệu mẫu**
