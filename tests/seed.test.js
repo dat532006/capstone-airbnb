@@ -4,7 +4,7 @@ import { after, before, test } from "node:test";
 import bcrypt from "bcryptjs";
 import { addDays, getToday } from "../src/common/dates.js";
 import { prisma } from "../src/common/prisma.js";
-import { resetDatabase } from "./helpers/database.js";
+import { createUserRow, resetDatabase } from "./helpers/database.js";
 
 const ADMIN = { ADMIN_EMAIL: " Admin@Example.com ", ADMIN_PASSWORD: "matkhau-admin" };
 
@@ -33,6 +33,15 @@ test("thiếu mật khẩu admin thì báo lỗi rõ ràng và không ghi gì", 
   assert.equal(exitCode, 1);
   assert.match(stderr, /ADMIN_PASSWORD: Mật khẩu phải có ít nhất 6 ký tự/);
   assert.deepEqual(await countRows(), [0, 0, 0, 0, 0]);
+});
+
+test("ADMIN_EMAIL là email của tài khoản thường thì báo lỗi, không báo nhầm là đã có admin", async () => {
+  const { id } = await createUserRow("admin@example.com");
+  const { exitCode, stderr } = await runSeed(ADMIN);
+  assert.equal(exitCode, 1);
+  assert.match(stderr, /Hãy đổi ADMIN_EMAIL/);
+  assert.deepEqual(await countRows(), [1, 0, 0, 0, 0]);
+  await prisma.nguoiDung.delete({ where: { id } });
 });
 
 test("chạy hai lần không lỗi và không sinh dữ liệu trùng", async () => {
