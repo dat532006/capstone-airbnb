@@ -166,9 +166,9 @@ Lần 2, sau T14:
 ### Giai đoạn 5. Frontend
 
 **T16. Khung, tài khoản và deploy** (N02)
-- [ ] Lấy phần dùng lại được từ `ORM/frontend`, đổi theo mục 5 của 05-frontend
-- [ ] Dùng ESLint giống backend thay cho oxlint của `ORM`
-- [ ] Trang: `/dang-nhap`, `/dang-ky`, `/ho-so`, trang không tìm thấy
+- [x] Lấy phần dùng lại được từ `ORM/frontend`, đổi theo mục 5 của 05-frontend
+- [x] Dùng ESLint giống backend thay cho oxlint của `ORM`
+- [x] Trang: `/dang-nhap`, `/dang-ky`, `/ho-so`, trang không tìm thấy
 - [ ] Deploy lên Vercel ngay ở task này để phát hiện sớm lỗi kết nối.
 - Xong khi: tải lại trang vẫn còn đăng nhập; token sai thì về trang đăng nhập; mở thẳng `/ho-so` khi chưa đăng nhập thì đăng nhập xong quay lại đúng trang; bản trên Vercel gọi được API thật
 
