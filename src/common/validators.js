@@ -1,0 +1,55 @@
+import { z } from "zod";
+
+// Giới hạn của kiểu INTEGER trong PostgreSQL.
+const MAX_INT = 2147483647;
+
+const stringField = (label) =>
+  z
+    .string({
+      error: ({ input }) =>
+        input === undefined ? `${label} là bắt buộc` : `${label} phải là chuỗi`,
+    })
+    // PostgreSQL không lưu được ký tự NUL.
+    .refine((value) => !value.includes("\0"), `${label} chứa ký tự không hợp lệ`);
+
+export const requiredText = (label, max) =>
+  stringField(label)
+    .trim()
+    .min(1, `${label} không được để trống`)
+    .max(max, `${label} tối đa ${max} ký tự`);
+
+// Không gửi, gửi null hoặc gửi rỗng đều thành null.
+export const optionalText = (label, max) =>
+  stringField(label)
+    .trim()
+    .max(max, `${label} tối đa ${max} ký tự`)
+    .nullable()
+    .default(null)
+    .transform((value) => value || null);
+
+// Số trong URL luôn là chuỗi. Kiểm tra bằng regex trước để loại "1e3", "0x10", "1.5".
+const integerText = (label, max) => {
+  const message = `${label} phải là số nguyên từ 1 đến ${max}`;
+  return z
+    .string(message)
+    .regex(/^\d+$/, { error: message, abort: true })
+    .transform(Number)
+    .pipe(z.number().min(1, message).max(max, message));
+};
+
+export const idText = (label) => integerText(label, MAX_INT);
+
+export const paginationSchema = z.object({
+  pageIndex: integerText("pageIndex", MAX_INT).default(1),
+  pageSize: integerText("pageSize", 50).default(10),
+});
+
+// Kiểm tra trên chuỗi gốc, vì JavaScript âm thầm đổi "2027-02-30" thành ngày 2 tháng 3.
+// Lấy đúng phần ngày client đã ghi, không đổi múi giờ.
+export const dayField = (label) =>
+  z
+    .union([z.iso.date(), z.iso.datetime({ offset: true, local: true })], {
+      error: ({ input }) =>
+        input === undefined ? `${label} là bắt buộc` : `${label} phải là ngày có thật, dạng YYYY-MM-DD`,
+    })
+    .transform((text) => new Date(text.slice(0, 10)));

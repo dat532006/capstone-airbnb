@@ -1,5 +1,5 @@
-import { env } from "../src/common/env.js";
-import { prisma } from "../src/common/prisma.js";
+import { env } from "../../src/common/env.js";
+import { prisma } from "../../src/common/prisma.js";
 
 export const toDate = (day) => new Date(`${day}T00:00:00Z`);
 
