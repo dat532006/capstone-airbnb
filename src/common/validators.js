@@ -2,7 +2,7 @@ import { truncates } from "bcryptjs";
 import { z } from "zod";
 
 // Giới hạn của kiểu INTEGER trong PostgreSQL.
-const MAX_INT = 2147483647;
+export const MAX_INT = 2147483647;
 
 const stringField = (label) =>
   z
@@ -43,6 +43,18 @@ export const passwordField = stringField("Mật khẩu").min(1, "Mật khẩu kh
 export const newPasswordField = stringField("Mật khẩu")
   .min(6, "Mật khẩu phải có ít nhất 6 ký tự")
   .refine((value) => !truncates(value), "Mật khẩu tối đa 72 byte");
+
+export const integerField = (label, min, max) => {
+  const message = `${label} phải là số nguyên từ ${min} đến ${max}`;
+  return z
+    .int({ error: ({ input }) => (input === undefined ? `${label} là bắt buộc` : message) })
+    .min(min, message)
+    .max(max, message);
+};
+
+export const bodyIdField = (label) => integerField(label, 1, MAX_INT);
+
+export const booleanField = (label) => z.boolean(`${label} phải là true hoặc false`).default(false);
 
 // Số trong URL luôn là chuỗi. Kiểm tra bằng regex trước để loại "1e3", "0x10", "1.5".
 const integerText = (label, max) => {

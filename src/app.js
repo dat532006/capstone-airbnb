@@ -4,6 +4,7 @@ import helmet from "helmet";
 import { env } from "./common/env.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error-handler.js";
 import { authRouter } from "./modules/auth/auth.router.js";
+import { roomsRouter } from "./modules/phong-thue/phong-thue.router.js";
 import { usersRouter } from "./modules/users/users.router.js";
 import { locationsRouter } from "./modules/vi-tri/vi-tri.router.js";
 
@@ -21,6 +22,7 @@ if (env.IMAGE_STORAGE === "local") {
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/vi-tri", locationsRouter);
+app.use("/api/phong-thue", roomsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
