@@ -34,6 +34,8 @@ export const emailField = stringField("Email")
   .max(255, "Email tối đa 255 ký tự")
   .pipe(z.email("Email không đúng định dạng"));
 
+export const passwordField = stringField("Mật khẩu").min(1, "Mật khẩu không được để trống");
+
 // bcrypt chỉ đọc 72 byte đầu, nên phải chặn mật khẩu dài hơn.
 export const newPasswordField = stringField("Mật khẩu")
   .min(6, "Mật khẩu phải có ít nhất 6 ký tự")

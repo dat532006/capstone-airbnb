@@ -3,6 +3,7 @@ import express from "express";
 import helmet from "helmet";
 import { env } from "./common/env.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error-handler.js";
+import { authRouter } from "./modules/auth/auth.router.js";
 
 export const app = express();
 
@@ -14,6 +15,8 @@ app.use(express.json({ limit: "100kb" }));
 if (env.IMAGE_STORAGE === "local") {
   app.use("/images", express.static(env.UPLOAD_DIR, { index: false }));
 }
+
+app.use("/api/auth", authRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
