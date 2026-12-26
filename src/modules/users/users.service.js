@@ -1,11 +1,11 @@
 import { Prisma } from "@prisma/client";
 import { AppError } from "../../common/app-error.js";
 import { mapDatabaseErrors } from "../../common/database-errors.js";
-import { toPage, toSkipTake } from "../../common/pagination.js";
+import { discardImage, replaceImage } from "../../common/image-storage/index.js";
 import { hashPassword } from "../../common/password.js";
 import { assertOwnerOrAdmin } from "../../common/permissions.js";
 import { prisma } from "../../common/prisma.js";
-import { searchIds } from "../../common/search.js";
+import { searchIds, searchPage } from "../../common/search.js";
 import { toUserResponse } from "./users.mapper.js";
 
 const TABLE = Prisma.sql`nguoi_dung`;
@@ -23,10 +23,7 @@ const findUsers = async (where) => {
 
 export const listUsers = () => findUsers({});
 
-export const searchUserPage = async ({ keyword, ...query }) => {
-  const { ids, total } = await searchIds(NAME_AND_EMAIL, keyword, toSkipTake(query));
-  return toPage(await findUsers({ id: { in: ids } }), total, query);
-};
+export const searchUserPage = (query) => searchPage(NAME_AND_EMAIL, query, findUsers);
 
 export const searchUsersByName = async (name) => {
   const { ids } = await searchIds(NAME, name);
@@ -61,8 +58,22 @@ export const updateUser = async (actor, id, data) => {
 
 export const deleteUser = async (actor, id) => {
   if (actor.id === id) throw new AppError(409, "Bạn không thể tự xoá tài khoản của mình");
-  await mapDatabaseErrors(prisma.nguoiDung.delete({ where: { id } }), {
+  const { avatar } = await mapDatabaseErrors(prisma.nguoiDung.delete({ where: { id } }), {
     P2003: new AppError(409, "Người dùng đang có phòng, đơn đặt hoặc bình luận nên không xoá được"),
     P2025: userNotFound(),
   });
+  await discardImage(avatar);
+};
+
+export const updateAvatar = async ({ id, avatar: currentUrl }, image) => {
+  const user = await replaceImage({
+    kind: "avatar",
+    image,
+    currentUrl,
+    saveUrl: (avatar) =>
+      mapDatabaseErrors(prisma.nguoiDung.update({ where: { id }, data: { avatar } }), {
+        P2025: userNotFound(),
+      }),
+  });
+  return toUserResponse(user);
 };

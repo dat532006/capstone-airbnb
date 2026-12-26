@@ -117,13 +117,12 @@ Router khai báo đường dẫn và middleware. Controller đọc dữ liệu v
 ### Giai đoạn 3. Nghiệp vụ
 
 **T08. Vị trí và upload ảnh** (V1 đến V7, U8)
-- [ ] Tạo tài khoản Cloudinary và đưa `CLOUDINARY_URL` vào `.env`
-- [ ] `image-storage.js` với hai cách lưu `cloudinary` và `local` (D13)
-- [ ] Middleware chỉ nhận file vào bộ nhớ và kiểm tra loại. Service kiểm tra dữ liệu tồn tại, rồi quyền, sau đó mới lưu ảnh
-- [ ] Cloudinary: mỗi đối tượng dùng một tên cố định và cho phép ghi đè, nên không để lại ảnh thừa. Tên bắt đầu bằng `CLOUDINARY_FOLDER`, ví dụ `dev/phong/10` và `prod/phong/10`, để máy cá nhân không ghi đè ảnh của bản deploy
-- [ ] Lưu `secure_url` có số phiên bản, để trình duyệt không hiện ảnh cũ. Cloudinary từ chối file hỏng thì trả 400, không phải 500
-- [ ] Local: tên file ngẫu nhiên, ghi database xong mới xoá file cũ
-- [ ] Xoá phòng, vị trí hoặc người dùng thì xoá ảnh sau khi đã xoá trong database. Xoá ảnh lỗi thì chỉ ghi log
+- [ ] Tạo tài khoản Cloudinary, đưa `CLOUDINARY_URL` vào `.env` và thử upload thật
+- [x] `image-storage` với hai cách lưu `cloudinary` và `local` (D13)
+- [x] Middleware chỉ nhận file vào bộ nhớ và kiểm tra loại. Service kiểm tra dữ liệu tồn tại, rồi quyền, sau đó mới lưu ảnh
+- [x] Tên ảnh luôn ngẫu nhiên. Ghi database xong mới xoá ảnh cũ, nên ảnh đang dùng không bao giờ mất và trình duyệt không hiện ảnh cũ. Nếu nhiều request đổi ảnh của cùng một đối tượng đúng cùng lúc thì có thể thừa lại vài ảnh không dùng; chấp nhận vì hiếm và không ảnh hưởng dữ liệu
+- [x] Ảnh trên Cloudinary nằm trong `CLOUDINARY_FOLDER`, ví dụ `dev/phong` và `prod/phong`. Cloudinary từ chối file hỏng thì trả 400, không phải 500
+- [x] Xoá phòng, vị trí hoặc người dùng thì xoá ảnh sau khi đã xoá trong database. Xoá ảnh lỗi thì chỉ ghi log
 - Xong khi: file văn bản đổi đuôi thành `.jpg` trả 400; ảnh quá 5MB trả 413; "da lat" tìm được "Đà Lạt"; tìm `%` không ra mọi vị trí; upload lên Cloudinary thật mở được ảnh
 
 **T09. Phòng thuê** (P1 đến P8)

@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { toPage, toSkipTake } from "./pagination.js";
 import { prisma } from "./prisma.js";
 
 // Tìm không phân biệt hoa thường và dấu, trả id của một trang và tổng số dòng khớp.
@@ -11,4 +12,10 @@ export const searchIds = async ({ table, text }, keyword, { skip = 0, take = nul
     prisma.$queryRaw`SELECT COUNT(*)::int AS total FROM ${table} WHERE ${isMatched}`,
   ]);
   return { ids: rows.map(({ id }) => id), total };
+};
+
+// findRows nhận điều kiện where và trả về các dòng đầy đủ, mới nhất trước.
+export const searchPage = async (source, { keyword, ...query }, findRows) => {
+  const { ids, total } = await searchIds(source, keyword, toSkipTake(query));
+  return toPage(await findRows({ id: { in: ids } }), total, query);
 };
