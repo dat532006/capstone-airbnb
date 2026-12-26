@@ -1,0 +1,35 @@
+# Render Blueprint cho Back End. Các bước nằm trong README.md.
+services:
+  - type: web
+    name: capstone-airbnb
+    runtime: node
+    plan: free
+    region: singapore
+    # Migration và seed chạy ở đây vì gói miễn phí không có chỗ chạy lệnh trước khi deploy.
+    buildCommand: npm ci --include=dev && npm run db:generate && npm run db:deploy && npm run db:seed
+    startCommand: npm start
+    buildFilter:
+      ignoredPaths:
+        - frontend/**
+        - docs/**
+        - postman/**
+        - tests/**
+        - "*.md"
+    envVars:
+      - key: NODE_VERSION
+        value: 24.21.0
+      - key: PORT
+        value: "10000"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Đổi thành cloudinary khi đã có CLOUDINARY_URL. Với local, ảnh mất mỗi khi khởi động lại.
+      - key: IMAGE_STORAGE
+        value: local
+      - key: CLOUDINARY_FOLDER
+        value: prod
