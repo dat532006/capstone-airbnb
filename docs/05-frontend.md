@@ -192,12 +192,12 @@ Trang đơn đặt của chủ phòng có nút Huỷ cho đơn chưa tới ngày
 ```
 frontend/
 ├─ src/
-│  ├─ api/client.js          gọi API, gắn token, đổi lỗi thành ApiError
-│  ├─ auth/                  AuthProvider, auth-context, RequireAuth, RequireAdmin
+│  ├─ api/                   client.js gọi API và đổi lỗi thành ApiError, session.js lưu phiên
+│  ├─ auth/                  AuthProvider, auth-context, GuestOnly, RequireAuth, RequireAdmin
 │  ├─ components/            Header, Layout, Field, Modal, RoomCard, BookingForm, Pagination...
 │  ├─ hooks/                 useFetch, usePagedList
 │  ├─ pages/                 mỗi trang một file, trang quản trị nằm trong pages/admin/
-│  ├─ utils/                 dates.js, money.js
+│  ├─ utils/                 dates.js, money.js, forms.js, image-file.js
 │  ├─ App.jsx                khai báo đường dẫn
 │  ├─ main.jsx
 │  └─ index.css

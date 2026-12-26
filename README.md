@@ -2,7 +2,7 @@
 
 API đặt phòng kiểu Airbnb, viết theo [swagger mẫu](https://airbnbnew.cybersoft.edu.vn/swagger) của CyberSoft: 36 API theo đề bài và 3 API thêm (tìm phòng trống, lịch đã đặt, đơn đặt theo phòng).
 
-**Công nghệ:** Node.js, Express 5, Prisma 7, PostgreSQL 17, JWT, Cloudinary.
+**Công nghệ:** Node.js, Express 5, Prisma 7, PostgreSQL 17, JWT, Cloudinary. Giao diện dùng React 19 và Vite.
 
 ## Điểm chính
 
@@ -48,6 +48,18 @@ npm run dev
 ```
 
 Mở <http://localhost:3000/swagger> để xem và gọi thử các API.
+
+**5. Chạy giao diện**
+
+Mở thêm một cửa sổ PowerShell trong thư mục dự án:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Mở <http://localhost:5173>. Nếu server không chạy ở cổng 3000 thì chép `frontend/.env.example` thành `frontend/.env` và sửa địa chỉ.
 
 ### Tài khoản có sẵn
 
@@ -113,6 +125,15 @@ Cấu hình nằm trong [`render.yaml`](render.yaml). Migration và dữ liệu 
 
 Gói miễn phí của Render xoá các file trên ổ đĩa mỗi khi khởi động lại, nên ảnh upload sẽ mất. Để giữ ảnh, tạo tài khoản [Cloudinary](https://cloudinary.com) rồi vào tab **Environment** của service, thêm `CLOUDINARY_URL` và đổi `IMAGE_STORAGE` thành `cloudinary`. Khi đó cũng sửa `IMAGE_STORAGE` trong `render.yaml`, nếu không lần đồng bộ sau sẽ đổi lại thành `local`.
 
+## Deploy giao diện lên Vercel
+
+Làm sau khi đã có địa chỉ của Render.
+
+1. Trên [Vercel](https://vercel.com), chọn **Add New > Project** và chọn repository này.
+2. Đặt **Root Directory** là `frontend`.
+3. Thêm biến `VITE_API_ORIGIN` là địa chỉ Render, không có `/api` ở cuối, ví dụ `https://<tên-service>.onrender.com`.
+4. Bấm **Deploy**. Đổi biến này về sau thì phải deploy lại, vì nó được đọc lúc build.
+
 ## Cấu trúc thư mục
 
 ```
@@ -126,6 +147,7 @@ src/
   swagger/         tài liệu OpenAPI
 tests/             test tự động
 postman/           collection Postman
+frontend/          giao diện React
 docs/              tài liệu thiết kế
 ```
 
