@@ -5,6 +5,7 @@ import { discardImage, replaceImage } from "../../common/image-storage/index.js"
 import { assertOwnerOrAdmin } from "../../common/permissions.js";
 import { prisma } from "../../common/prisma.js";
 import { searchPage } from "../../common/search.js";
+import { USER_SUMMARY } from "../../common/selects.js";
 import { getLocation, locationNotFound } from "../vi-tri/vi-tri.service.js";
 
 const SEARCH_SOURCE = { table: Prisma.sql`phong`, text: Prisma.sql`ten_phong` };
@@ -14,7 +15,7 @@ const ROOM_VIEW = {
   omit: { maNguoiTao: true },
   include: {
     viTri: { select: { id: true, tenViTri: true, tinhThanh: true } },
-    nguoiTao: { select: { id: true, name: true, avatar: true } },
+    nguoiTao: USER_SUMMARY,
   },
 };
 

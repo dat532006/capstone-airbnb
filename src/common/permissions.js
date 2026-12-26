@@ -4,6 +4,7 @@ export const forbidden = () => new AppError(403, "Bạn không có quyền thự
 
 export const isAdmin = (user) => user.role === "ADMIN";
 
-export const assertOwnerOrAdmin = (user, ownerId) => {
-  if (user.id !== ownerId && !isAdmin(user)) throw forbidden();
+// Một dữ liệu có thể có nhiều chủ, ví dụ đơn đặt thuộc về cả người đặt lẫn chủ phòng.
+export const assertOwnerOrAdmin = (user, ...ownerIds) => {
+  if (!ownerIds.includes(user.id) && !isAdmin(user)) throw forbidden();
 };
