@@ -82,9 +82,9 @@ Router khai báo đường dẫn và middleware. Controller đọc dữ liệu v
 ### Giai đoạn 1. Nền tảng
 
 **T01. Khởi tạo dự án**
-- [ ] `git init`, repository public, `.gitignore`, `package.json` dùng ES Modules. Không đưa file PDF đề bài lên GitHub
-- [ ] ESLint với `no-unused-vars` là lỗi, viết cấu hình mới vì backend `ORM` chưa có
-- [ ] `.env.example`: `PORT`, `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `IMAGE_STORAGE`, `UPLOAD_DIR`, `CLOUDINARY_URL`, `CLOUDINARY_FOLDER`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
+- [x] `git init`, repository public, `.gitignore`, `package.json` dùng ES Modules. Không đưa file PDF đề bài lên GitHub
+- [x] ESLint với `no-unused-vars` là lỗi, viết cấu hình mới vì backend `ORM` chưa có
+- [x] `.env.example`: `PORT`, `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `IMAGE_STORAGE`, `UPLOAD_DIR`, `CLOUDINARY_URL`, `CLOUDINARY_FOLDER`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
 - Xong khi: `npm run lint` qua; `git status` không thấy `.env` và `node_modules`
 
 **T02. Database**
@@ -198,5 +198,6 @@ Xong khi, cho cả ba task: `npm run lint` và `npm run build` qua; dùng đư�
 | Render gói miễn phí ngủ khi không có người dùng, lần gọi đầu rất chậm | Mở trang trước khi quay video và trước khi chấm |
 | Mật khẩu admin lộ qua repository public | Lấy từ biến môi trường, không ghi trong seed |
 | Prisma tự nâng lên phiên bản mới làm hỏng code | Ghim đúng 7.10.1 |
+| `npm audit` báo lỗ hổng trong `effect` và `mysql2` | Hai gói này chỉ thuộc công cụ dòng lệnh của Prisma, server không dùng. Không chạy `npm audit fix --force`, vì lệnh đó nâng Prisma lên bản 8 |
 | Tên thư mục dự án có dấu tiếng Việt và ngoặc vuông, một số công cụ hiểu ngoặc vuông là mẫu tìm file | Nếu gặp lỗi lạ, clone repository vào đường dẫn không dấu, ví dụ `D:\Do_AN\airbnb-api` |
 | Giáo viên hỏi vì sao khác diagram | Mục 2 của 03-database liệt kê từng thay đổi và lý do |
