@@ -194,8 +194,8 @@ frontend/
 ├─ src/
 │  ├─ api/                   client.js gọi API và đổi lỗi thành ApiError, session.js lưu phiên
 │  ├─ auth/                  AuthProvider, auth-context, GuestOnly, RequireAuth, RequireAdmin
-│  ├─ components/            Header, Layout, Field, Modal, RoomCard, BookingForm, Pagination...
-│  ├─ hooks/                 useFetch
+│  ├─ components/            Header, Layout, Field, Modal, RoomCard, BookingForm, ListPage, DataTable...
+│  ├─ hooks/                 useFetch, usePagedList, useSubmit
 │  ├─ pages/                 mỗi trang một file, trang quản trị nằm trong pages/admin/
 │  ├─ utils/                 ngày, tiền, kiểm tra lịch, chọn API tìm phòng, đọc form, kiểm tra ảnh
 │  ├─ App.jsx                khai báo đường dẫn

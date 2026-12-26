@@ -61,7 +61,7 @@ npm run dev
 
 Open <http://localhost:5173>. If the server does not run on port 3000, copy `frontend/.env.example` to `frontend/.env` and change the address.
 
-The front end is in progress. Guests can search, book, manage trips and write reviews. Pages for hosts and admins are not ready yet.
+Guests can search, book, manage trips and write reviews. Hosts can post rooms and see their bookings. Admins can manage users, locations, rooms and bookings.
 
 ### Accounts
 

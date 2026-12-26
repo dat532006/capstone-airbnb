@@ -1,30 +1,18 @@
-import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "../auth/auth-context.js";
 import { Field } from "../components/Field.jsx";
 import { FormError, SlowServerHint } from "../components/Status.jsx";
+import { useSubmit } from "../hooks/useSubmit.js";
 import { readForm } from "../utils/forms.js";
 
 export function SigninPage() {
   const { signin } = useAuth();
   const { state } = useLocation();
-  const [error, setError] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
+  const { error, errors, submitting, submit } = useSubmit((form) => {
+    const { email, password } = readForm(form);
+    return signin(email, password);
+  });
 
-  const submit = async (event) => {
-    event.preventDefault();
-    const { email, password } = readForm(event.currentTarget);
-    setSubmitting(true);
-    setError(null);
-    try {
-      await signin(email, password);
-    } catch (err) {
-      setError(err);
-      setSubmitting(false);
-    }
-  };
-
-  const errors = error?.fields ?? {};
   return (
     <form className="card-form" onSubmit={submit}>
       <title>Đăng nhập | Capstone Airbnb</title>

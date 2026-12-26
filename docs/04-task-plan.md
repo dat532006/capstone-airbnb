@@ -179,7 +179,7 @@ Lần 2, sau T14:
 - Xong khi: tìm, đặt, sửa, huỷ và bình luận được từ đầu đến cuối; hai trình duyệt cùng đặt một phòng thì một bên thấy thông báo trùng lịch và ngày vừa kín; ngày hiển thị đúng khi máy đặt múi giờ khác Việt Nam
 
 **T18. Chủ phòng và quản trị**
-- [ ] Trang: các trang `/cho-thue` và `/quan-tri`
+- [x] Trang: các trang `/cho-thue` và `/quan-tri`
 - Xong khi: đăng phòng kèm ảnh rồi thấy ngay trên trang chủ; ảnh lỗi thì phòng không bị tạo hai lần; USER mở `/quan-tri/nguoi-dung` thấy thông báo không đủ quyền
 
 Xong khi, cho cả ba task: `npm run lint` và `npm run build` qua; dùng được ở chiều rộng 375px và trên máy tính; lỗi từng trường của API hiện đúng ô nhập.

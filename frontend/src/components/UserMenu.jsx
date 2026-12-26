@@ -3,10 +3,18 @@ import { Link } from "react-router";
 import { useAuth } from "../auth/auth-context.js";
 import { Avatar } from "./Avatar.jsx";
 
+const LINKS = [
+  { to: "/chuyen-di", label: "Chuyến đi của tôi" },
+  { to: "/cho-thue", label: "Phòng của tôi" },
+  { to: "/ho-so", label: "Hồ sơ của tôi" },
+];
+const ADMIN_LINK = { to: "/quan-tri", label: "Quản trị" };
+
 export function UserMenu() {
   const { user, signout } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const links = user.role === "ADMIN" ? [...LINKS, ADMIN_LINK] : LINKS;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -38,16 +46,13 @@ export function UserMenu() {
       </button>
       {open && (
         <ul className="user-menu__list">
-          <li>
-            <Link to="/chuyen-di" onClick={() => setOpen(false)}>
-              Chuyến đi của tôi
-            </Link>
-          </li>
-          <li>
-            <Link to="/ho-so" onClick={() => setOpen(false)}>
-              Hồ sơ của tôi
-            </Link>
-          </li>
+          {links.map(({ to, label }) => (
+            <li key={to}>
+              <Link to={to} onClick={() => setOpen(false)}>
+                {label}
+              </Link>
+            </li>
+          ))}
           <li>
             <button type="button" onClick={signout}>
               Đăng xuất
