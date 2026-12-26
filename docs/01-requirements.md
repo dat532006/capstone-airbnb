@@ -186,4 +186,5 @@ Hạn chế đã biết:
 - Phòng còn đơn đặt, kể cả đơn đã ở xong, thì không xoá được (D5). Dự án chưa có trạng thái "ngừng cho thuê".
 - Chủ phòng chỉ thấy tên và avatar của khách, chưa có cách liên hệ.
 - Khi chủ phòng hoặc admin huỷ đơn, đơn biến mất khỏi "Chuyến đi của tôi" mà khách không được báo.
+- Chủ phòng giảm sức chứa thì các đơn đã đặt vẫn giữ nguyên, kể cả khi số khách của đơn nhiều hơn sức chứa mới.
 - Hai admin hạ quyền lẫn nhau đúng cùng lúc thì có thể không còn admin nào, và phải sửa trực tiếp trong database.

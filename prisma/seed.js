@@ -19,7 +19,11 @@ const readAdminAccount = () => {
 
 const seedAdmin = async ({ email, password }) => {
   const existing = await prisma.nguoiDung.findUnique({ where: { email } });
-  if (existing) return false;
+  if (existing) {
+    const admin = await prisma.nguoiDung.findFirst({ where: { role: "ADMIN" } });
+    if (admin) return false;
+    throw new Error("Chưa có admin nào, mà ADMIN_EMAIL lại là email của một tài khoản thường. Hãy đổi ADMIN_EMAIL.");
+  }
   await prisma.nguoiDung.create({
     data: { name: "Quản trị viên", email, password: await hashPassword(password), role: "ADMIN" },
   });
