@@ -169,7 +169,7 @@ Mã 401 áp dụng cho mọi API cần token, 400 cho mọi API có tham số, n
 | `email` | bắt buộc, đúng định dạng, tối đa 255 ký tự |
 | `password` | bắt buộc, ít nhất 6 ký tự, tối đa 72 byte (giới hạn của bcrypt) |
 | `phone` | không bắt buộc, 9 đến 15 chữ số, có thể có `+` ở đầu |
-| `birthday` | không bắt buộc, `YYYY-MM-DD`, không ở tương lai |
+| `birthday` | không bắt buộc, `YYYY-MM-DD`, từ năm 1900 tới hôm nay |
 | `gender` | không bắt buộc, `true` là nam, `false` là nữ |
 | `id`, `role` | bỏ qua (BR04) |
 
