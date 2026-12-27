@@ -301,7 +301,7 @@ a {
   gap: 12px;
 }
 
-.section-title a {
+.section-title a:not(.button) {
   color: var(--accent);
   font-weight: 600;
 }
